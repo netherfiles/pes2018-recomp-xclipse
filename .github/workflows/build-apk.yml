@@ -134,8 +134,9 @@ jobs:
           path: ~/.ccache-pes
           key: ccache-${{ github.run_id }}
 
-      # Extrai só as duas funções do crash (sub_82437710 e sub_82439850)
-      # para eu poder escrever a proteção do heap na próxima rodada.
+      # Extrai só quatro funções (sub_82437710 e sub_82439850, do crash do heap;
+      # sub_831BAFA8 e sub_82CCBF50, da chamada nula da carreira) para eu
+      # analisar na próxima rodada.
       - name: Extrair funções do crash
         if: always()
         run: |
@@ -144,7 +145,7 @@ jobs:
           out = []
           for path in sorted(glob.glob("ppc/ppc_recomp.*.cpp")):
               text = open(path, encoding="utf-8", errors="replace").read()
-              for name in ("82437710", "82439850"):
+              for name in ("82437710", "82439850", "831BAFA8", "82CCBF50"):
                   m = re.search(r"PPC_FUNC_IMPL\(__imp__sub_%s\) \{" % name, text)
                   if not m:
                       continue
