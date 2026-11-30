@@ -2,8 +2,7 @@ package com.pes2017.recomp
 
 /**
  * Estado de posse usado para escolher os nomes exibidos nos quatro botões
- * principais. UNKNOWN mostra o nome de ataque e, quando existir, o de defesa
- * como indicação secundária.
+ * principais.
  */
 enum class Possession {
     UNKNOWN,
@@ -20,7 +19,7 @@ enum class DragDirection {
     RIGHT,
 }
 
-/** Um botão do controle virtual expresso no padrão XInput usado pelo runtime. */
+/** Um botão do controle virtual expresso no padrão XInput. */
 data class ButtonBinding(
     val xinput: Int,
 )
@@ -30,17 +29,14 @@ data class FaceAction(
     val name: String,
 )
 
-/** Ações disponíveis para um botão de face em ataque e em defesa. */
+/** Ações disponíveis para um botão de face em ataque e defesa. */
 data class FaceButtonActions(
     val attack: FaceAction,
     val defense: FaceAction? = null,
 )
 
 /**
- * Correspondência entre as posições dos botões PlayStation e os bits XInput
- * recebidos pelo NativeBridge.
- *
- * Cross = A, Circle = B, Square = X e Triangle = Y.
+ * Correspondência entre as posições dos botões PlayStation e os bits XInput.
  */
 enum class Ps3Button(val xinput: Int) {
     CROSS(NativeBridge.A),
@@ -49,33 +45,54 @@ enum class Ps3Button(val xinput: Int) {
     TRIANGLE(NativeBridge.Y),
 }
 
-/** Resultado que um gesto de arrastar pode acrescentar ao estado do controle. */
+/** Resultado que um gesto de arrastar acrescenta ao estado do controle. */
 data class DragEffect(
     val buttons: Int = 0,
+    val leftTrigger: Int = 0,
+    val rightTrigger: Int = 0,
     val stickX: Float = 0f,
     val stickY: Float = 0f,
 )
 
 /**
- * Mapeamento central das ações dos controles de toque.
+ * Mapeamento central das ações de arrastar.
  *
- * Os gestos são deixados sem efeitos ativos nesta primeira etapa. O
- * TouchOverlayView já consegue detectar a direção do arrasto, mas nenhuma
- * ação adicional será enviada até que os efeitos sejam configurados aqui.
+ * ATENÇÃO: os modificadores LB e RT precisam ser testados no jogo
+ * para confirmar que correspondem às ações pretendidas.
  */
 object DragBindings {
-    /** Distância mínima do ponto inicial para reconhecer um arrasto, em dp. */
-    const val THRESHOLD_DP = 18f
 
-    /**
-     * Chave: ID do botão na tela + direção do arrasto.
-     * Mantido vazio por enquanto para não ativar comandos não testados.
-     */
-    val effects: Map<Pair<String, DragDirection>, DragEffect> = emptyMap()
+    const val THRESHOLD_DP = 20f
+
+    val effects: Map<Pair<String, DragDirection>, DragEffect> = mapOf(
+        // Chute arrastado para cima: LB + X.
+        ("x" to DragDirection.UP) to DragEffect(
+            buttons = NativeBridge.LB,
+        ),
+
+        // Chute arrastado para os lados: RT + X.
+        ("x" to DragDirection.LEFT) to DragEffect(
+            rightTrigger = 255,
+        ),
+        ("x" to DragDirection.RIGHT) to DragEffect(
+            rightTrigger = 255,
+        ),
+
+        // Passe em profundidade arrastado para cima: LB + Y.
+        ("y" to DragDirection.UP) to DragEffect(
+            buttons = NativeBridge.LB,
+        ),
+    )
 
     /** Classifica o deslocamento do dedo em uma das quatro direções. */
-    fun classify(dx: Float, dy: Float, threshold: Float): DragDirection {
-        if (kotlin.math.hypot(dx, dy) < threshold) return DragDirection.NONE
+    fun classify(
+        dx: Float,
+        dy: Float,
+        threshold: Float,
+    ): DragDirection {
+        if (kotlin.math.hypot(dx, dy) < threshold) {
+            return DragDirection.NONE
+        }
 
         return if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
             if (dx < 0f) DragDirection.LEFT else DragDirection.RIGHT
@@ -88,33 +105,30 @@ object DragBindings {
 /** Nomes e mapeamentos usados pelo layout e pela camada de toque. */
 object ButtonActions {
 
-    /** Corrida automática: mantém o botão RB/R1 pressionado. */
+    /** Corrida automática: mantém RB/R1 pressionado. */
     val AUTO_RUN = ButtonBinding(NativeBridge.RB)
 
     private val faceActions: Map<String, FaceButtonActions> = mapOf(
-        // Cross / A
+
         "a" to FaceButtonActions(
             attack = FaceAction("Passe"),
             defense = FaceAction("Pressão"),
         ),
 
-        // Circle / B
         "b" to FaceButtonActions(
             attack = FaceAction("Cruzamento"),
             defense = FaceAction("Carrinho"),
         ),
 
-        // Square / X
         "x" to FaceButtonActions(
             attack = FaceAction("Chute"),
         ),
 
-        // Triangle / Y
         "y" to FaceButtonActions(
             attack = FaceAction("Passe em profundidade"),
         ),
     )
 
-    /** Retorna as ações do botão de face identificado por seu ID no layout. */
+    /** Retorna as ações do botão identificado pelo ID no layout. */
     fun face(id: String): FaceButtonActions? = faceActions[id]
 }
