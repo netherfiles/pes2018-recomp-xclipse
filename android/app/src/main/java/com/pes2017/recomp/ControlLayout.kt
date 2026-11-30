@@ -403,8 +403,9 @@ class ControlLayout private constructor(
          * the same on every phone and a wider screen only opens up the middle.
          * Nothing touches (with the touch slack) from a 592 x 336 dp window up.
          *
-         * The game's default binding, for reference: Cross pass, Circle shoot,
-         * Square lob / cross, Triangle through pass, R1 sprint, L1 change player.
+         * The game's default (Standard) PlayStation binding, converted to XInput
+         * by position in ButtonActions.kt: Cross pass / pressure, Square shoot,
+         * Circle lob-cross / slide tackle, Triangle through pass, R1 dash.
          */
         fun defaults(widthDp: Float = 800f, heightDp: Float = 360f): ControlLayout {
             val w = max(widthDp, 320f)
@@ -434,11 +435,13 @@ class ControlLayout private constructor(
                         "D-PAD", 245f, -85f, 120f, 0.40f,
                     ),
 
-                    // Right thumb: the four actions as the pad's diamond.
-                    place("a", ControlKind.BUTTON, NativeBridge.A, "A", -110f, -52f, 68f),
-                    place("b", ControlKind.BUTTON, NativeBridge.B, "B", -52f, -110f, 68f),
-                    place("x", ControlKind.BUTTON, NativeBridge.X, "X", -168f, -110f, 68f),
-                    place("y", ControlKind.BUTTON, NativeBridge.Y, "Y", -110f, -168f, 68f),
+                    // Right thumb: the four actions on the pad's diamond, one XInput
+                    // bit each (see Ps3Button): bottom A Passe/Pressao, right B
+                    // Cruzamento/Carrinho, left X Chute, top Y Passe em profundidade.
+                    place("a", ControlKind.BUTTON, Ps3Button.CROSS.xinput, "A", -112f, -51f, 72f),
+                    place("b", ControlKind.BUTTON, Ps3Button.CIRCLE.xinput, "B", -51f, -112f, 72f),
+                    place("x", ControlKind.BUTTON, Ps3Button.SQUARE.xinput, "X", -173f, -112f, 72f),
+                    place("y", ControlKind.BUTTON, Ps3Button.TRIANGLE.xinput, "Y", -112f, -173f, 72f),
 
                     // The shoulders where a pad has them: L2 / L1 along the top left,
                     // R1 / R2 along the top right, triggers outermost.
@@ -448,7 +451,7 @@ class ControlLayout private constructor(
                     place("rt", ControlKind.TRIGGER, 1, "RT", -44f, 76f, 56f),
 
                     // The skill stick, left of the actions.
-                    place("right_stick", ControlKind.STICK, 1, "RS", -250f, -170f, 100f, 0.40f),
+                    place("right_stick", ControlKind.STICK, 1, "RS", -258f, -176f, 100f, 0.40f),
 
                     // Stick clicks: kept for the editor, hidden until wanted.
                     place("l3", ControlKind.BUTTON, NativeBridge.L3, "L3", 200f, -40f, 52f, visible = false),
@@ -475,12 +478,10 @@ class ControlLayout private constructor(
 
         /** The name printed on a control: its Xbox name, or the PlayStation one. */
         fun labelFor(element: ControlElement, playStation: Boolean): String {
+            // The face controls carry the game's action names, whatever the pad style.
+            ButtonActions.face(element.id)?.let { return it.attack.name }
             if (!playStation) return element.label
             return when (element.id) {
-                "a" -> "CROSS"
-                "b" -> "CIRCLE"
-                "x" -> "SQUARE"
-                "y" -> "TRIANGLE"
                 "lb" -> "L1"
                 "rb" -> "R1"
                 "lt" -> "L2"
