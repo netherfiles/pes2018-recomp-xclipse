@@ -16,40 +16,71 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: pes2018
+          lfs: false
+
+      - name: Verify archive parts
+        run: |
+          set -euo pipefail
+
+          for f in default.7z.001 default.7z.002 default.7z.003 default.7z.004; do
+            test -s "$f" || {
+              echo "::error::Missing or empty archive part: $f"
+              exit 1
+            }
+            stat -c "%n %s bytes" "$f"
+          done
 
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y p7zip-full clang cmake ninja-build
 
-      - name: Check XEX archive parts
+      - name: Test and extract XEX
         run: |
-          for f in default.7z.001 default.7z.002 default.7z.003 default.7z.004; do
-            test -f "$f" || {
-              echo "Missing archive part: $f"
-              exit 1
-            }
-          done
+          set -euo pipefail
 
-      - name: Extract XEX
-        run: |
-          mkdir -p analysis
-          7z x default.7z.001 -oanalysis
-          test -f analysis/default.xex
+          7z t default.7z.001
+
+          mkdir -p analysis/input
+
+          7z x default.7z.001 -oanalysis/input -y
+
+          XEX="$(find analysis/input -type f -iname default.xex -print -quit)"
+
+          if [ -z "$XEX" ]; then
+            echo "::error::default.xex not found inside archive"
+            exit 1
+          fi
+
+          cp "$XEX" analysis/default.xex
+
+          echo "Extracted XEX:"
+          stat analysis/default.xex
 
       - name: Build string xrefs analyzer
         run: |
+          set -euo pipefail
+
           CC=clang CXX=clang++ cmake \
             -S tools/xex_string_xrefs_build \
             -B build-xrefs \
             -G Ninja
+
           cmake --build build-xrefs --parallel 2
+
+          test -x build-xrefs/xex_string_xrefs
 
       - name: Run static analysis
         run: |
+          set -euo pipefail
+
           mkdir -p analysis/out
+
           ./build-xrefs/xex_string_xrefs \
             analysis/default.xex analysis/out
+
+          test -s analysis/out/xrefs_possession.txt
+          test -s analysis/out/xrefs_possession.json
 
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
