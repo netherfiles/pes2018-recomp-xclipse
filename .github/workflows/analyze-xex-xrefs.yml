@@ -1,0 +1,62 @@
+name: Analyze PES 2018 XEX String Xrefs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: pes2018
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full clang cmake ninja-build
+
+      - name: Check XEX archive parts
+        run: |
+          for f in default.7z.001 default.7z.002 default.7z.003 default.7z.004; do
+            test -f "$f" || {
+              echo "Missing archive part: $f"
+              exit 1
+            }
+          done
+
+      - name: Extract XEX
+        run: |
+          mkdir -p analysis
+          7z x default.7z.001 -oanalysis
+          test -f analysis/default.xex
+
+      - name: Build string xrefs analyzer
+        run: |
+          CC=clang CXX=clang++ cmake \
+            -S tools/xex_string_xrefs_build \
+            -B build-xrefs \
+            -G Ninja
+          cmake --build build-xrefs --parallel 2
+
+      - name: Run static analysis
+        run: |
+          mkdir -p analysis/out
+          ./build-xrefs/xex_string_xrefs \
+            analysis/default.xex analysis/out
+
+      - name: Upload analysis reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: pes2018-xex-string-xrefs
+          path: |
+            analysis/out/xrefs_possession.txt
+            analysis/out/xrefs_possession.json
+          if-no-files-found: error
+          retention-days: 14
