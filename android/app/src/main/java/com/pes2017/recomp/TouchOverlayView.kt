@@ -84,6 +84,23 @@ class TouchOverlayView @JvmOverloads constructor(
     private var lookLastX = 0f
     private var lookLastY = 0f
 
+    // Drag gestures on buttons: where each finger landed and the direction it
+    // has gone. Only used when DragBindings has something bound.
+    private val dragOrigin = HashMap<Int, FloatArray>()
+    private val dragDirection = HashMap<Int, DragDirection>()
+
+    // Auto-run: the move stick held at its rim presses sprint for the player.
+    private var autoRun = false
+    var autoRunEnabled: Boolean = true
+
+    /** Attack or defence, for the face buttons' names. UNKNOWN shows both until something feeds it. */
+    var possession: Possession = Possession.UNKNOWN
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     // The d-pad is one cross under one finger: id -> the bit it holds now.
     // A second finger on the cross is ignored, and a bit that was let go
     // stays down for a moment so a tap shorter than a frame is still seen.
@@ -254,6 +271,16 @@ class TouchOverlayView @JvmOverloads constructor(
                 ControlKind.DPAD -> buttons = buttons or (dpadBits[element.id] ?: 0)
             }
         }
+        // Auto-run: the stick at its rim holds the dash button.
+        if (autoRun) buttons = buttons or ButtonActions.AUTO_RUN.xinput
+        // Drag gestures (nothing is bound yet, so this adds nothing: see DragBindings).
+        for ((pointerId, direction) in dragDirection) {
+            val element = claims[pointerId] ?: continue
+            val effect = DragBindings.effects[element.id to direction] ?: continue
+            buttons = buttons or effect.buttons
+            leftX += effect.stickX
+            leftY += effect.stickY
+        }
         // A macro is playing: the fingers are not heard, so a run repeats
         // exactly. Remember the push instead: once the run ends it is sent,
         // or a bit let go mid-run would stay down forever.
@@ -285,6 +312,9 @@ class TouchOverlayView @JvmOverloads constructor(
         claims.clear()
         stickPositions.clear()
         held.clear()
+        autoRun = false
+        dragOrigin.clear()
+        dragDirection.clear()
         // A d-pad bit is let go at once here: nothing may stay down after a
         // pause, the editor opening, or a cancelled gesture.
         clearDpad()
@@ -334,6 +364,7 @@ class TouchOverlayView @JvmOverloads constructor(
                     when (element.kind) {
                         ControlKind.STICK -> { moveStick(element, x, y); changed = true }
                         ControlKind.DPAD -> if (id == dpadPointer && moveDpad(element, x, y)) changed = true
+                        ControlKind.BUTTON -> if (trackDrag(id, element, x, y)) changed = true
                         else -> Unit
                     }
                 }
@@ -379,6 +410,7 @@ class TouchOverlayView @JvmOverloads constructor(
         if (element.kind == ControlKind.DPAD && dpadPointer != -1) return false
         triggerHaptic()
         claims[pointerId] = element
+        if (element.kind == ControlKind.BUTTON) dragOrigin[pointerId] = floatArrayOf(x, y)
         when (element.kind) {
             ControlKind.STICK -> moveStick(element, x, y)
             ControlKind.BUTTON, ControlKind.TRIGGER -> {
@@ -405,8 +437,13 @@ class TouchOverlayView @JvmOverloads constructor(
             return false
         }
         val element = claims.remove(pointerId) ?: return false
+        dragOrigin.remove(pointerId)
+        dragDirection.remove(pointerId)
         when (element.kind) {
-            ControlKind.STICK -> stickPositions.remove(element.id)
+            ControlKind.STICK -> {
+                stickPositions.remove(element.id)
+                if (element.value == 0) autoRun = false
+            }
             ControlKind.DPAD -> return releaseDpad(element)
             else -> held.remove(element.id)
         }
@@ -474,8 +511,37 @@ class TouchOverlayView @JvmOverloads constructor(
         // The guest's Y points up; the screen's points down.
         var dy = -(y - centreY(element)) / r
         val length = hypot(dx, dy)
+        // The move stick (value 0) decides auto-run from how far the finger is,
+        // measured before the clamp below.
+        if (element.value == 0) updateAutoRun(length)
         if (length > 1f) { dx /= length; dy /= length }
         stickPositions[element.id] = floatArrayOf(dx, dy)
+    }
+
+    /** Hysteresis: in at the rim, out a little inside it, so a trembling thumb does not flicker. */
+    private fun updateAutoRun(length: Float) {
+        if (!autoRunEnabled) {
+            autoRun = false
+            return
+        }
+        autoRun = if (autoRun) length >= AUTORUN_EXIT else length >= AUTORUN_ENTER
+    }
+
+    /**
+     * Follows a finger that landed on a button and records which way it has
+     * gone. True when the direction changed and the state must be pushed.
+     * Does nothing for a button with no drag bound.
+     */
+    private fun trackDrag(pointerId: Int, element: ControlElement, x: Float, y: Float): Boolean {
+        if (DragBindings.effects.keys.none { it.first == element.id }) return false
+        val origin = dragOrigin[pointerId] ?: return false
+        val direction = DragBindings.classify(
+            x - origin[0], y - origin[1], DragBindings.THRESHOLD_DP * density,
+        )
+        if (direction == (dragDirection[pointerId] ?: DragDirection.NONE)) return false
+        if (direction == DragDirection.NONE) dragDirection.remove(pointerId)
+        else dragDirection[pointerId] = direction
+        return true
     }
 
     // ---- editing ----------------------------------------------------------------
@@ -664,6 +730,10 @@ class TouchOverlayView @JvmOverloads constructor(
         /** The extra reach, in dp, a finger gets around a control's drawn edge. */
         private const val TOUCH_SLACK_DP = 6f
 
+        /** Share of the move stick's radius at which auto-run starts, and below which it stops. */
+        private const val AUTORUN_ENTER = 0.95f
+        private const val AUTORUN_EXIT = 0.85f
+
         /** The four d-pad bits, in the order the keys are drawn. */
         private val DPAD_KEYS = intArrayOf(
             NativeBridge.UP, NativeBridge.DOWN, NativeBridge.LEFT, NativeBridge.RIGHT,
@@ -794,22 +864,11 @@ class TouchOverlayView @JvmOverloads constructor(
             tempRect.set(cx - jewelR + arcInset, cy - jewelR + arcInset * 0.6f, cx + jewelR - arcInset, cy + jewelR - arcInset * 1.4f)
             canvas.drawArc(tempRect, -145f, 110f, false, highlightPaint)
 
-            // 4. Just the pad's own name, as on a real controller: the
-            //    PlayStation symbol, or the Xbox letter.
+            // 4. The action's name in the game's own words (Passe, Chute, ...),
+            //    never a PlayStation symbol or an Xbox letter.
             val ink = Color.argb((alpha * fadeFactor * 255).toInt().coerceIn(0, 255), 255, 255, 255)
             val shadow = Color.argb((alpha * fadeFactor * 140).toInt().coerceIn(0, 255), 0, 0, 0)
-            if (playStation) {
-                val size = jewelR * 0.40f
-                drawPsSymbol(canvas, id, cx, cy + 1.2f * density, size, shadow)
-                drawPsSymbol(canvas, id, cx, cy, size, ink)
-            } else {
-                text.textSize = jewelR * 0.95f
-                val letterY = cy - (text.descent() + text.ascent()) * 0.5f
-                text.color = shadow
-                canvas.drawText(label, cx, letterY + 1.2f * density, text)
-                text.color = ink
-                canvas.drawText(label, cx, letterY, text)
-            }
+            drawActionLabel(canvas, element, cx, cy, jewelR, ink, shadow)
         } else if (isRT || isLT) {
             // Xbox Ergonomic Trigger (RT / LT)
             val fillA = (alpha * fadeFactor * (if (pressed) 190 else 95)).toInt().coerceIn(0, 255)
@@ -903,6 +962,71 @@ class TouchOverlayView @JvmOverloads constructor(
             text.textSize = r * (if (element.label.length > 2) 0.52f else 0.8f)
             canvas.drawText(element.label, cx, cy - (text.descent() + text.ascent()) * 0.5f, text)
         }
+    }
+
+    /**
+     * The action's name on a face button. Attack or defence follows
+     * [possession]; while it is unknown the attack name is large and the
+     * defence name sits small underneath. A button with no defensive use shown
+     * keeps its attack name, dimmed, while defending.
+     */
+    private fun drawActionLabel(
+        canvas: Canvas, element: ControlElement, cx: Float, cy: Float, r: Float, ink: Int, shadow: Int,
+    ) {
+        val actions = ButtonActions.face(element.id)
+        val attack = actions?.attack?.name ?: element.label
+        val defense = actions?.defense?.name
+        val dim = possession == Possession.DEFENSE && defense == null
+        val main = if (possession == Possession.DEFENSE && defense != null) defense else attack
+        val small = if (possession == Possession.UNKNOWN) defense else null
+        val color = if (dim) Color.argb((Color.alpha(ink) * 0.45f).toInt(), 255, 255, 255) else ink
+
+        val lines = fitLines(main, r * 1.7f, r * (if (small != null) 0.40f else 0.46f), 3)
+        val lineHeight = text.textSize * 1.08f
+        val shift = if (small != null) -r * 0.14f else 0f
+        val firstBaseline = cy + shift - lineHeight * (lines.size - 1) / 2f -
+            (text.descent() + text.ascent()) * 0.5f
+        for ((index, line) in lines.withIndex()) {
+            val y = firstBaseline + index * lineHeight
+            text.color = shadow
+            canvas.drawText(line, cx, y + 1.2f * density, text)
+            text.color = color
+            canvas.drawText(line, cx, y, text)
+        }
+        if (small != null) {
+            subText.textSize = r * 0.27f
+            subText.color = Color.argb((Color.alpha(ink) * 0.75f).toInt(), 255, 255, 255)
+            canvas.drawText(small, cx, cy + r * 0.58f, subText)
+        }
+    }
+
+    /** Wraps [label] by words into at most [maxLines] lines no wider than [maxWidth], shrinking the text until it fits. */
+    private fun fitLines(label: String, maxWidth: Float, startSize: Float, maxLines: Int): List<String> {
+        var size = startSize
+        val smallest = 8f * density
+        while (true) {
+            text.textSize = size
+            val lines = wrapWords(label, maxWidth)
+            val fits = lines.size <= maxLines && lines.all { text.measureText(it) <= maxWidth }
+            if (fits || size <= smallest) return lines
+            size *= 0.9f
+        }
+    }
+
+    private fun wrapWords(label: String, maxWidth: Float): List<String> {
+        val lines = ArrayList<String>()
+        var current = ""
+        for (word in label.split(' ')) {
+            val trial = if (current.isEmpty()) word else "$current $word"
+            if (current.isNotEmpty() && text.measureText(trial) > maxWidth) {
+                lines.add(current)
+                current = word
+            } else {
+                current = trial
+            }
+        }
+        if (current.isNotEmpty()) lines.add(current)
+        return lines
     }
 
     /** The PlayStation face symbol for a face button's id, drawn as lines so no font is needed. */
