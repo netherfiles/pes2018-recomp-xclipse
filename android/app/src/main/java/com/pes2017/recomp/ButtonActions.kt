@@ -111,24 +111,33 @@ object ButtonActions {
     private val faceActions: Map<String, FaceButtonActions> = mapOf(
 
         "a" to FaceButtonActions(
-            attack = FaceAction("Passe"),
-            defense = FaceAction("Pressão"),
+            attack = FaceAction("PASSE"),
+            defense = FaceAction("MARCAR"),
         ),
 
         "b" to FaceButtonActions(
-            attack = FaceAction("Cruzamento"),
-            defense = FaceAction("Carrinho"),
+            attack = FaceAction("CRUZAMENTO"),
+            defense = FaceAction("CARRINHO"),
         ),
 
         "x" to FaceButtonActions(
-            attack = FaceAction("Chute"),
+            attack = FaceAction("CHUTE"),
+            defense = FaceAction("MARCAR COM OUTRO JOGADOR"),
         ),
 
         "y" to FaceButtonActions(
-            attack = FaceAction("Passe em profundidade"),
+            attack = FaceAction("PASSE EM PROFUNDIDADE"),
+            defense = FaceAction("SAIR COM GOLEIRO"),
         ),
     )
 
     /** Retorna as ações do botão identificado pelo ID no layout. */
     fun face(id: String): FaceButtonActions? = faceActions[id]
+
+    /** Rótulos fixos dos comandos auxiliares. */
+    fun fixedLabel(id: String): String? = when (id) {
+        "rt" -> "REFINADO"
+        "lb" -> "TROCAR"
+        else -> null
+    }
 }
