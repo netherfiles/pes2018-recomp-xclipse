@@ -94,7 +94,7 @@ class TouchOverlayView @JvmOverloads constructor(
     var autoRunEnabled: Boolean = true
 
     /** Attack or defence, for the face buttons' names. UNKNOWN shows both until something feeds it. */
-    var possession: Possession = Possession.UNKNOWN
+    var possession: Possession = Possession.ATTACK
         set(value) {
             if (field == value) return
             field = value
@@ -343,7 +343,19 @@ class TouchOverlayView @JvmOverloads constructor(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val index = event.actionIndex
-                changed = press(event.getPointerId(index), event.getX(index), event.getY(index))
+                val x = event.getX(index)
+                val y = event.getY(index)
+                if (modeToggleBounds().contains(x, y)) {
+                    triggerHaptic()
+                    possession = if (possession == Possession.DEFENSE) {
+                        Possession.ATTACK
+                    } else {
+                        Possession.DEFENSE
+                    }
+                    changed = true
+                } else {
+                    changed = press(event.getPointerId(index), x, y)
+                }
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -709,6 +721,56 @@ class TouchOverlayView @JvmOverloads constructor(
                 drawSelection(canvas, element)
             }
         }
+        if (!editing) drawModeToggle(canvas)
+    }
+
+    /** Fixed mode button, kept separate from the editable game controls. */
+    private fun modeToggleBounds(): RectF {
+        val buttonWidth = 132f * density
+        val buttonHeight = 42f * density
+        val centerX = width * 0.5f
+        val centerY = 58f * density
+        return RectF(
+            centerX - buttonWidth * 0.5f,
+            centerY - buttonHeight * 0.5f,
+            centerX + buttonWidth * 0.5f,
+            centerY + buttonHeight * 0.5f,
+        )
+    }
+
+    private fun drawModeToggle(canvas: Canvas) {
+        val bounds = modeToggleBounds()
+        val defending = possession == Possession.DEFENSE
+        val accent = if (defending) Color.rgb(225, 75, 75) else Color.rgb(45, 175, 110)
+
+        fill.color = Color.argb(218, 15, 20, 28)
+        canvas.drawRoundRect(bounds, 11f * density, 11f * density, fill)
+
+        stroke.color = Color.argb(
+            245, Color.red(accent), Color.green(accent), Color.blue(accent),
+        )
+        stroke.strokeWidth = 1.8f * density
+        canvas.drawRoundRect(bounds, 11f * density, 11f * density, stroke)
+
+        text.textSize = 12f * density
+        text.color = Color.WHITE
+        val current = if (defending) "DEFESA" else "ATAQUE"
+        canvas.drawText(
+            current,
+            bounds.centerX(),
+            bounds.centerY() - 2f * density,
+            text,
+        )
+
+        subText.textSize = 7.5f * density
+        subText.color = Color.argb(225, 220, 226, 235)
+        val next = if (defending) "TOQUE PARA ATACAR" else "TOQUE PARA DEFENDER"
+        canvas.drawText(
+            next,
+            bounds.centerX(),
+            bounds.centerY() + 12f * density,
+            subText,
+        )
     }
 
     private fun shade(alpha: Float, pressed: Boolean, faded: Boolean): Int {
