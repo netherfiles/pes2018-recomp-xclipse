@@ -1,0 +1,149 @@
+name: Analyze PES 2018 XEX
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_xex_sha256:
+        description: "Expected XEX SHA-256"
+        required: false
+        type: string
+        default: "18d1e93ee219bd590b2558b6004b05785a36e3bcb01219ef0bccb4bab3552c5d"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-xex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout PES 2018
+        uses: actions/checkout@v4
+        with:
+          ref: pes2018
+          lfs: false
+
+      - name: Verify archive parts
+        run: |
+          set -euo pipefail
+          for f in default.7z.001 default.7z.002 default.7z.003 default.7z.004; do
+            test -s "$f"
+            stat -c "%n %s bytes" "$f"
+          done
+
+      - name: Install 7-Zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+
+      - name: Test and extract archive
+        run: |
+          set -euo pipefail
+          7z t default.7z.001
+          mkdir -p analysis/input
+          7z x default.7z.001 -oanalysis/input -y
+          XEX="$(find analysis/input -type f -iname default.xex -print -quit)"
+          test -n "$XEX"
+          cp "$XEX" analysis/default.xex
+
+      - name: Decode XEX and inspect PE
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_xex_sha256 }}
+        run: |
+          python3 - <<'PY'
+          import contextlib, hashlib, importlib.util, io
+          import json, os, pathlib, struct
+
+          root = pathlib.Path.cwd()
+          xex = root / "analysis/default.xex"
+
+          spec = importlib.util.spec_from_file_location(
+              "xexdump", root / "tools/xexdump.py"
+          )
+          mod = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+
+          # Suppress the helper's diagnostic output, including its key line.
+          with contextlib.redirect_stderr(io.StringIO()):
+              image, headers, raw = mod.load(str(xex))
+
+          if image[:2] != b"MZ":
+              raise SystemExit("Decoded image is not a PE executable")
+
+          peoff = struct.unpack_from("<I", image, 0x3c)[0]
+          if image[peoff:peoff+4] != b"PE\0\0":
+              raise SystemExit("Invalid PE signature")
+
+          fh = peoff + 4
+          machine, nsec, _, _, _, opt_size, _ = struct.unpack_from(
+              "<HHIIIHH", image, fh
+          )
+          oh = fh + 20
+          entry = struct.unpack_from("<I", image, oh + 16)[0]
+          base = struct.unpack_from("<I", image, oh + 28)[0]
+
+          sections = []
+          sh = oh + opt_size
+          for i in range(nsec):
+              p = sh + i * 40
+              name = image[p:p+8].rstrip(b"\0").decode("latin-1")
+              vs, va, rs, rp = struct.unpack_from("<IIII", image, p+8)
+              sections.append({
+                  "name": name,
+                  "va": hex(base + va),
+                  "virtual_size": hex(vs),
+                  "raw_offset": hex(rp),
+                  "raw_size": hex(rs)
+              })
+
+          sha = hashlib.sha256(xex.read_bytes()).hexdigest()
+          expected = os.environ.get("EXPECTED_SHA", "").strip().lower()
+
+          report = {
+              "xex_size": xex.stat().st_size,
+              "xex_sha256": sha,
+              "expected_sha256": expected or None,
+              "hash_matches": sha == expected if expected else None,
+              "pe_size": len(image),
+              "machine": hex(machine),
+              "machine_name": "PowerPC" if machine == 0x01f0 else "Unknown",
+              "sections_count": nsec,
+              "image_base": hex(base),
+              "entry_rva": hex(entry),
+              "entry_va": hex(base + entry),
+              "sections": sections
+          }
+
+          out = root / "analysis/default.pe"
+          out.write_bytes(image)
+          (root / "analysis/report.json").write_text(
+              json.dumps(report, indent=2) + "\n"
+          )
+          (root / "analysis/report.txt").write_text(
+              "PES 2018 XEX analysis\n\n" + json.dumps(report, indent=2)
+          )
+
+          print(json.dumps(report, indent=2))
+
+          if machine != 0x01f0:
+              raise SystemExit("Unexpected PE architecture")
+
+          if expected and sha != expected:
+              print("::warning::XEX hash differs from documentation")
+
+          if base != 0x82000000:
+              print("::warning::Unexpected image base")
+
+          PY
+
+      - name: Upload analysis artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pes2018-xex-analysis
+          path: |
+            analysis/default.pe
+            analysis/report.json
+            analysis/report.txt
+          if-no-files-found: error
+          retention-days: 7
