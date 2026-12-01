@@ -1,0 +1,101 @@
+diff --git a/android/app/src/main/java/com/pes2017/recomp/GameActivity.kt b/android/app/src/main/java/com/pes2017/recomp/GameActivity.kt
+index 0076ab3..d569102 100644
+--- a/android/app/src/main/java/com/pes2017/recomp/GameActivity.kt
++++ b/android/app/src/main/java/com/pes2017/recomp/GameActivity.kt
+@@ -805,8 +805,9 @@ class GameActivity : AppCompatActivity(), NativeListener {
+             getExternalFilesDir(null)?.let { File(it, "fps_limit") }?.takeIf { it.isFile }?.readText()?.trim()
+         } catch (_: Exception) { null }
+         NativeBridge.nativeSetOption("PES17_FRAMEGEN", if (prefs.frameGeneration) "1" else "")
++        // Frame generation no longer caps the game at 30: it fills in wherever the game itself asks
++        // for 30 (the player camera, replays), and play at 60 stays at 60.
+         val fpsLimit = when {
+-            prefs.frameGeneration -> "30"
+             prefs.fpsLimit < 60 -> prefs.fpsLimit.toString()
+             else -> ""
+         }
+diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
+index 2ed2fba..848b9f4 100644
+--- a/android/app/src/main/res/values/strings.xml
++++ b/android/app/src/main/res/values/strings.xml
+@@ -298,7 +298,7 @@
+     <string name="black_guard_hint">For phones where the picture flashes black on every third frame: a lone black frame is replaced by the frame before it. Reads every frame back, so it costs speed. Takes effect at the next start of the game.</string>
+     <string name="fsr_hint">Uses an AMD FSR upscale and sharpen pass instead of a plain stretch. Costs a few frames on a hot phone.</string>
+     <string name="frame_gen">Frame generation (30 to 60)</string>
+-    <string name="frame_gen_hint">The game draws 30 frames a second and a frame made between each two fills the gaps, so the 60 Hz screen stays smooth for about half the work and heat. Fast movement can look soft. Sets the 30 fps limit while on.</string>
++    <string name="frame_gen_hint">Where the game itself draws 30 frames a second (the player camera, replays, cutscenes) a frame made between each two fills the gaps, so the 60 Hz screen stays smooth. Play at 60 is left as it is. Needs the screen at 60 Hz, which this switch sets.</string>
+     <string name="fsr_sharp">Sharpness: %1$.1f</string>
+     <string name="widescreen">Widescreen (fill the screen)</string>
+     <string name="widescreen_hint">Widens the game\'s camera to the phone\'s shape and fills the whole screen instead of showing black bars at the sides. Menus and the score bar are stretched sideways. Takes effect on the next start.</string>
+diff --git a/runtime/frame_rate.h b/runtime/frame_rate.h
+index e2a915b..c111ceb 100644
+--- a/runtime/frame_rate.h
++++ b/runtime/frame_rate.h
+@@ -8,6 +8,7 @@
+ // limiter counts whole milliseconds a frame, so the rate it keeps is 1000
+ // over a whole number: 120 gives 125, 144 gives 166.
+ #include <algorithm>
++#include <atomic>
+ #include <chrono>
+ #include <cstdint>
+ #include <thread>
+@@ -43,4 +44,13 @@ namespace frame_rate
+ 
+     // Frames are retired at the blank, one a blank, as on the console.
+     inline bool Console() { return Limit() == kConsole; }
++
++    // The present interval the title last asked for in its flip request (scratch register 5, bits
++    // 8-11): 1 in play, 2 where it draws at 30 -- the player camera, replays, cutscenes, loading.
++    // Written by the command processor as the title asked, whatever is done with it afterwards.
++    inline std::atomic<uint32_t>& TitleInterval()
++    {
++        static std::atomic<uint32_t> interval{1};
++        return interval;
++    }
+ }
+diff --git a/runtime/gpu/command_processor.cpp b/runtime/gpu/command_processor.cpp
+index 97a56c6..b08be6b 100644
+--- a/runtime/gpu/command_processor.cpp
++++ b/runtime/gpu/command_processor.cpp
+@@ -9,6 +9,7 @@
+ #include "../counter.h"
+ #include "../diagnostics.h"
+ #include "../env.h"
++#include "../frame_rate.h"
+ #include "../guest.h"
+ #include "../image_move.h"
+ #include "../log.h"
+@@ -292,6 +293,7 @@ namespace
+             }
+ #endif
+             const uint32_t umsk = RegisterOrAperture(kScratchUmsk);
++            if (n == 5) frame_rate::TitleInterval().store((value >> 8) & 0xF, std::memory_order_relaxed);
+             uint32_t stored = value;
+             // EXPERIMENT (patch 0003): the title asks for present interval 2 (30 fps) for the whole of a
+             // player-camera match in Become a Legend, and for replays and cutscenes. Written back as 1,
+diff --git a/runtime/gpu/vulkan/framegen.cpp b/runtime/gpu/vulkan/framegen.cpp
+index e649b3d..7a3991c 100644
+--- a/runtime/gpu/vulkan/framegen.cpp
++++ b/runtime/gpu/vulkan/framegen.cpp
+@@ -21,6 +21,7 @@ void vk::framegen::Destroy(VkDevice) {}
+ #include "upscaler.h"
+ #include "util.h"
+ #include "../../env.h"
++#include "../../frame_rate.h"
+ #include "../../log.h"
+ #ifdef PES17_ANDROID
+ #include "../../android/android.h"
+@@ -366,7 +367,13 @@ bool vk::framegen::Wanted(uint32_t limit, double displayPeriodNs)
+     // made frame gets one blank of the four, which looks worse than none.
+     if (!limit || displayPeriodNs <= 0) return false;
+     const double blanks = 1e9 / double(limit) / displayPeriodNs;
+-    return blanks >= 1.9 && blanks <= 2.1;
++    if (blanks >= 1.9 && blanks <= 2.1) return true;
++    // On the console's pacing (limit 60) the title asks for half the display's rate itself, with
++    // present interval 2, wherever it draws at 30: the player camera, replays, cutscenes. A made frame
++    // for each real one then fills the gaps there, and play at 60 (interval 1) is left alone. Only on a
++    // 60 Hz screen: the made frame and the real one take one blank each.
++    return limit == frame_rate::kConsole && frame_rate::TitleInterval().load(std::memory_order_relaxed) == 2 &&
++           displayPeriodNs > 14.5e6 && displayPeriodNs < 19.0e6;
+ }
+ 
+ bool vk::framegen::WantsBall()
