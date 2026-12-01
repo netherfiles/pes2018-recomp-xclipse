@@ -1,0 +1,14 @@
+
+diff --git a/runtime/gpu/command_processor.cpp b/runtime/gpu/command_processor.cpp
+--- a/runtime/gpu/command_processor.cpp
++++ b/runtime/gpu/command_processor.cpp
+@@ -300,7 +300,7 @@ namespace
+             // player-camera match in Become a Legend, and for replays and cutscenes. Written back as 1,
+             // D3D's flip handler retires a frame at every blank. Whether the game then runs at the right
+             // speed is what this build is for. PES17_NO_FORCE_INTERVAL1=1 turns it off.
+             if (n == 5 && ((value >> 8) & 0xF) == 2)
+             {
+-                static const bool force = !env::Flag("PES17_NO_FORCE_INTERVAL1");
++                static const bool force = env::Flag("PES17_FORCE_INTERVAL1");
+                 if (force) stored = (value & ~0xF00u) | 0x100u;
+             }
