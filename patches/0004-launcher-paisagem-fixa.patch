@@ -1,7 +1,7 @@
 diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
 --- a/android/app/src/main/AndroidManifest.xml
 +++ b/android/app/src/main/AndroidManifest.xml
-@@ -75,7 +75,7 @@
+@@ -75,6 +75,6 @@
          <activity
              android:name=".MainActivity"
              android:exported="true"
@@ -9,7 +9,7 @@ diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/And
 +            android:screenOrientation="sensorLandscape"
              android:configChanges="keyboardHidden|uiMode|density"
              tools:ignore="DiscouragedApi,LockedOrientationActivity">
-@@ -112,7 +112,7 @@
+@@ -112,6 +112,6 @@
              android:name=".SettingsActivity"
              android:exported="false"
              android:parentActivityName=".MainActivity"
@@ -17,7 +17,7 @@ diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/And
 +            android:screenOrientation="sensorLandscape"
              android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
              tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-@@ -122,7 +122,7 @@
+@@ -122,6 +122,6 @@
              android:name=".AboutActivity"
              android:exported="false"
              android:parentActivityName=".MainActivity"
@@ -25,7 +25,7 @@ diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/And
 +            android:screenOrientation="sensorLandscape"
              android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
              tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-@@ -141,7 +141,7 @@
+@@ -141,6 +141,6 @@
              android:name=".DriverActivity"
              android:exported="false"
              android:parentActivityName=".MainActivity"
@@ -33,7 +33,7 @@ diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/And
 +            android:screenOrientation="sensorLandscape"
              android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
              tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-@@ -151,7 +151,7 @@
+@@ -151,6 +151,6 @@
              android:name=".CapturesActivity"
              android:exported="false"
              android:parentActivityName=".SettingsActivity"
@@ -41,7 +41,7 @@ diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/And
 +            android:screenOrientation="sensorLandscape"
              android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
              tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-@@ -161,7 +161,7 @@
+@@ -161,6 +161,6 @@
              android:name=".InstallActivity"
              android:exported="false"
              android:parentActivityName=".MainActivity"
@@ -49,7 +49,7 @@ diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/And
 +            android:screenOrientation="sensorLandscape"
              android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
              tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-@@ -173,7 +173,7 @@
+@@ -173,6 +173,6 @@
              android:name=".GameFolderActivity"
              android:exported="false"
              android:parentActivityName=".MainActivity"
@@ -57,7 +57,7 @@ diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/And
 +            android:screenOrientation="sensorLandscape"
              android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
              tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-@@ -183,7 +183,7 @@
+@@ -183,6 +183,6 @@
              android:name=".PatchesActivity"
              android:exported="false"
              android:parentActivityName=".MainActivity"
@@ -74,7 +74,7 @@ diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/And
 +            android:screenOrientation="sensorLandscape"
              android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
              tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-@@ -207,7 +207,7 @@
+@@ -207,6 +207,6 @@
          <activity
              android:name=".FileBrowserActivity"
              android:exported="false"
