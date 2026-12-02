@@ -1,4 +1,5 @@
-// The build pipeline also applies the guarded career-replay START compatibility patch in build.sh.
+// Career replay START compatibility is patched during the native recompilation step.
+// APK version code 24 keeps this fix installable as an update.
 package com.pes2017.recomp
 
 import android.annotation.SuppressLint
