@@ -172,35 +172,35 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82959270 > analysis/out/pad_bit_scan_82959270_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83299b1c > analysis/out/event_dispatch_83299b1c.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83299b1c > analysis/out/event_dispatch_83299b1c_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83299b1c > analysis/out/event_dispatch_83299b1c_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83299b1c 0x83299B20 > analysis/out/event_dispatch_83299b1c_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8295A2D8 > analysis/out/pad_bit_scan_8295A2D8.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8295A2D8 > analysis/out/pad_bit_scan_8295A2D8_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82959148 > analysis/out/pad_bit_scan_82959148.asm
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x82959148 > analysis/out/pad_bit_scan_82959148_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x82959148 0x8295914C > analysis/out/pad_bit_scan_82959148_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83CD5200 > analysis/out/event_family_83CD5200.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83CD5200 > analysis/out/event_family_83CD5200_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83CD5200 > analysis/out/event_family_83CD5200_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83CD5200 0x83CD5204 > analysis/out/event_family_83CD5200_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83CDB848 > analysis/out/event_family_83CDB848.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83CDB848 > analysis/out/event_family_83CDB848_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83CDB848 > analysis/out/event_family_83CDB848_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83CDB848 0x83CDB84C > analysis/out/event_family_83CDB848_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83CE4E68 > analysis/out/event_family_83CE4E68.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83CE4E68 > analysis/out/event_family_83CE4E68_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83CE4E68 > analysis/out/event_family_83CE4E68_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83CE4E68 0x83CE4E6C > analysis/out/event_family_83CE4E68_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8287A5F8 > analysis/out/event_family_8287A5F8.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8287A5F8 > analysis/out/event_family_8287A5F8_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x8287A5F8 > analysis/out/event_family_8287A5F8_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x8287A5F8 0x8287A5FC > analysis/out/event_family_8287A5F8_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8287D8B0 > analysis/out/event_family_8287D8B0.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8287D8B0 > analysis/out/event_family_8287D8B0_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x8287D8B0 > analysis/out/event_family_8287D8B0_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x8287D8B0 0x8287D8B4 > analysis/out/event_family_8287D8B0_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8287E430 > analysis/out/event_family_8287E430.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8287E430 > analysis/out/event_family_8287E430_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x8287E430 > analysis/out/event_family_8287E430_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x8287E430 0x8287E434 > analysis/out/event_family_8287E430_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8287EF90 > analysis/out/event_family_8287EF90.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8287EF90 > analysis/out/event_family_8287EF90_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x8287EF90 > analysis/out/event_family_8287EF90_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x8287EF90 0x8287EF94 > analysis/out/event_family_8287EF90_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82DFC1A0 > analysis/out/event_family_82DFC1A0.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82DFC1A0 > analysis/out/event_family_82DFC1A0_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x82DFC1A0 > analysis/out/event_family_82DFC1A0_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x82DFC1A0 0x82DFC1A4 > analysis/out/event_family_82DFC1A0_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82578748 > analysis/out/pad_command_candidate_82578748.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82578748 > analysis/out/pad_command_candidate_82578748_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82578A18 > analysis/out/pad_command_candidate_82578A18.asm
