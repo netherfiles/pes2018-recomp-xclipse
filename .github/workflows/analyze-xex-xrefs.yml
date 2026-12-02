@@ -250,6 +250,15 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 5364 > analysis/out/imm_global_offset_5364.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x83D53DC0 16 44 > analysis/out/match_event_table_16x44.txt
 
+      - name: Trace START and interactive goal-demo command dispatch
+        run: |
+          set -euo pipefail
+          for fn in 0x82596950 0x82596BC0 0x82596E30 0x82599458 0x8259A6D0 0x8259A260 0x8295A260; do
+            name=${fn#0x}
+            ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump "$fn" > "analysis/out/pad_command_dispatch_${name}.asm"
+            ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers "$fn" > "analysis/out/pad_command_dispatch_${name}_callers.txt"
+          done
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
@@ -258,6 +267,8 @@ jobs:
             analysis/out/xrefs_possession.txt
             analysis/out/trace_*.asm
             analysis/out/event_predicate_*.asm
+            analysis/out/pad_command_dispatch_*.asm
+            analysis/out/pad_command_dispatch_*_callers.txt
             analysis/out/event_predicate_*_callers.txt
             analysis/out/pointer_refs_*.txt
             analysis/out/imm_global_offset_*.txt
