@@ -637,7 +637,7 @@ int main(int argc, char** argv)
     }
     const std::string outDir = argv[2];
     std::string mode;
-    uint32_t mA = 0, mB = 0, mN = 0, mStride = 0, mCount = 0;
+    uint32_t mA = 0, mB = 0, mN = 0, mStride = 0, mCount = 0, mImm = 0;
     for (int i = 3; i < argc; i++)
     {
         std::string a = argv[i];
@@ -665,6 +665,11 @@ int main(int argc, char** argv)
             mA = strtoul(argv[++i], nullptr, 0);
             mStride = strtoul(argv[++i], nullptr, 0);
             mCount = strtoul(argv[++i], nullptr, 0);
+        }
+        else if (a == "--imm" && i + 1 < argc)
+        {
+            mode = "imm";
+            mImm = strtoul(argv[++i], nullptr, 0);
         }
     }
 
@@ -785,6 +790,28 @@ int main(int argc, char** argv)
         }
         return 0;
     }
+    if (mode == "imm")
+    {
+        const uint32_t dFormOps[] = {7, 8, 10, 11, 12, 13, 14, 15, 24, 25, 28, 29,
+                                     32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
+                                     48, 49, 50, 51, 52, 53, 54, 55, 58, 62};
+        for (const Seg& s : c.segs)
+        {
+            const uint8_t* p = c.mem.ptr(s.start, s.end - s.start);
+            for (uint32_t a = s.start; a < s.end; a += 4)
+            {
+                const uint32_t w = be32(p + (a - s.start));
+                const uint32_t op = w >> 26;
+                if ((w & 0xFFFF) != (mImm & 0xFFFF) ||
+                    std::find(std::begin(dFormOps), std::end(dFormOps), op) == std::end(dFormOps))
+                    continue;
+                printf("sub_%s  %s  %08X  %s\\n", hex8(s.start).substr(2).c_str(),
+                       hex8(a).c_str(), w, dis(c.mem, a).c_str());
+            }
+        }
+        return 0;
+    }
+
     if (mode == "table")
     {
         if (!mStride || !mCount || mCount > 10000)
