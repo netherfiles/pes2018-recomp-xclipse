@@ -222,12 +222,23 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83352C90 > analysis/out/pad_command_candidate_83352C90.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83352C90 > analysis/out/pad_command_candidate_83352C90_callers.txt
 
+      - name: Trace START event consumers and object lifecycle
+        run: |
+          set -euo pipefail
+          for fn in 0x826241E0 0x8255F1E0 0x8256E0A8 0x82944D28 0x8285D574 0x8285EB30 0x8267B8B8 0x8287A5F8 0x8287D8B0 0x8287E430 0x8287EF90; do
+            name=${fn#0x}
+            ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump "$fn" > "analysis/out/trace_${name}.asm"
+            ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers "$fn" > "analysis/out/trace_${name}_callers.txt"
+          done
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
           name: pes2018-xex-string-xrefs
           path: |
             analysis/out/xrefs_possession.txt
+            analysis/out/trace_*.asm
+            analysis/out/trace_*_callers.txt
             analysis/out/xrefs_possession.json
             analysis/out/imm_event_107.txt
             analysis/out/imm_event_108.txt
