@@ -114,6 +114,8 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x827E5274 1100 > analysis/out/match_state_table_accessors.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83D2B548 0x83D2BCF8 > analysis/out/pad_command_name_table_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83D2BCF8 0x83D2C0D8 > analysis/out/pad_id_and_replay_enum_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x82215EA0 0x82215EB0 > analysis/out/check_pad_input_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x820C9AA8 0x820C9AB8 > analysis/out/replay_skip_key_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x83D2B548 4 740 > analysis/out/pad_command_enum_values.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x83D2BCF8 4 248 > analysis/out/pad_id_enum_values.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x8206A9B4 16 51 > analysis/out/replay_setting_registration_table.txt
@@ -173,6 +175,8 @@ jobs:
             analysis/out/match_state_table_accessors.asm
             analysis/out/pad_command_name_table_refs.txt
             analysis/out/pad_id_and_replay_enum_refs.txt
+            analysis/out/check_pad_input_refs.txt
+            analysis/out/replay_skip_key_refs.txt
             analysis/out/pad_command_enum_values.txt
             analysis/out/pad_id_enum_values.txt
             analysis/out/replay_setting_registration_table.txt
