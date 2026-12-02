@@ -270,6 +270,38 @@ jobs:
             ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers "$fn" > "analysis/out/input_method_${name}_callers.txt"
           done
 
+      - name: Trace input vtable ownership and mode-specific handlers
+        run: |
+          set -euo pipefail
+
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+
+          # Locate data pointers and code references to each input vtable.
+          for addr in 0x82042440 0x82042A40 0x82041EC0; do
+            tag=${addr#0x}
+            $TOOL "$XEX" "$OUT" --ptrrefs "$addr" > "$OUT/vtable_ptrrefs_$tag.txt"
+            lo=$((addr))
+            hi=$((addr + 4))
+            printf -v lohex '0x%08X' "$lo"
+            printf -v hihex '0x%08X' "$hi"
+            $TOOL "$XEX" "$OUT" --refs "$lohex" "$hihex" > "$OUT/vtable_code_refs_$tag.txt"
+          done
+
+          # Expand the shared input-method family around the known virtual entries.
+          for addr in 0x82951AE0 0x82951BF0 0x8294DEA0 0x8294D1A8 0x8294DDB0 0x82955ED0 0x829557F0 0x829549F8 0x829551C8 0x82955908 0x82955C38 0x82956000 0x82959148 0x8295A260 0x8295A2D8; do
+            tag=${addr#0x}
+            $TOOL "$XEX" "$OUT" --dump "$addr" > "$OUT/input_family_$tag.asm"
+            $TOOL "$XEX" "$OUT" --callers "$addr" > "$OUT/input_family_$tag_callers.txt"
+          done
+
+          # Resolve nearby vtable-like data blocks and references to method pointers.
+          for addr in 0x82042474 0x820424CC 0x82042A4C 0x82042A6C 0x82042A88 0x82042A8C 0x82042AA8 0x82042AC4 0x82042AC8 0x82041ED0 0x82041ED4 0x82041EF0; do
+            tag=${addr#0x}
+            $TOOL "$XEX" "$OUT" --ptrrefs "$addr" > "$OUT/method_slot_ptrrefs_$tag.txt"
+          done
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
