@@ -1,0 +1,58 @@
+name: Trace replay state field writers and owners
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pes2018]
+    paths:
+      - '.github/workflows/trace-replay-field-writers.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pes2018
+          lfs: false
+      - name: Extract XEX and build analyzer
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full clang cmake ninja-build
+          7z t default.7z.001
+          mkdir -p analysis/input analysis/out
+          7z x default.7z.001 -oanalysis/input -y
+          XEX="$(find analysis/input -type f -iname default.xex -print -quit)"
+          test -n "$XEX"
+          cp "$XEX" analysis/default.xex
+          CC=clang CXX=clang++ cmake -S tools/xex_string_xrefs_build -B build-xrefs -G Ninja
+          cmake --build build-xrefs --parallel 2
+      - name: Trace every direct +2364 writer candidate
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+          for fn in 0x82806888 0x82A489F8 0x82F55B20 0x82F56238 0x82FCD6F0 0x83010268 0x83010600 0x8322B6E8 0x83417A88 0x83418B30 0x83895A40; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/writer_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/writer_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/writer_${tag}_ptrrefs.txt"
+          done
+          for fn in 0x82880978 0x82880E48 0x82882628 0x8287AB88 0x8287AC80 0x82876050; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/consumer_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/consumer_${tag}_callers.txt"
+          done
+          $TOOL "$XEX" "$OUT" --imm 2364 > "$OUT/all_offset2364_refs.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pes2018-replay-field-writers
+          path: analysis/out/*
+          if-no-files-found: error
+          retention-days: 14
