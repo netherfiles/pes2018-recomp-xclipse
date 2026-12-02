@@ -1,0 +1,63 @@
+name: Trace PES 2018 career replay state setters
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pes2018]
+    paths:
+      - '.github/workflows/trace-career-replay-setters.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: pes2018
+          lfs: false
+
+      - name: Verify and extract XEX
+        run: |
+          set -euo pipefail
+          for f in default.7z.001 default.7z.002 default.7z.003 default.7z.004; do test -s "$f"; done
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full clang cmake ninja-build
+          7z t default.7z.001
+          mkdir -p analysis/input analysis/out
+          7z x default.7z.001 -oanalysis/input -y
+          XEX="$(find analysis/input -type f -iname default.xex -print -quit)"
+          test -n "$XEX"
+          cp "$XEX" analysis/default.xex
+
+      - name: Build analyzer
+        run: |
+          set -euo pipefail
+          CC=clang CXX=clang++ cmake -S tools/xex_string_xrefs_build -B build-xrefs -G Ninja
+          cmake --build build-xrefs --parallel 2
+
+      - name: Trace exact setter and caller chains
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+          $TOOL "$XEX" "$OUT" --imm 18 > "$OUT/career18_refs.txt"
+          $TOOL "$XEX" "$OUT" --imm 72 > "$OUT/career72_refs.txt"
+          for fn in 0x82988608 0x8298C318 0x828066D0 0x828100A0 0x828105A8 0x82806888 0x827FA960 0x827F6090 0x827FEB38 0x827FECE4 0x827FED48 0x827FED34 0x827FECF8 0x8287AB88 0x8287AC80 0x82880978 0x82880E48 0x82882628; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/career_setter_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/career_setter_${tag}_callers.txt"
+          done
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: pes2018-career-replay-setters
+          path: analysis/out/career_*
+          if-no-files-found: error
+          retention-days: 14
