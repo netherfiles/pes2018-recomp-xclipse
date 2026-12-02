@@ -1,4 +1,4 @@
-// Rebuild marker: prioritize the type-8 state-5 START callback before replay input consumption.
+// Rebuild marker: prioritize START before state-5 replay callbacks in both career handler paths.
 package com.pes2017.recomp
 
 import android.annotation.SuppressLint
