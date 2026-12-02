@@ -830,9 +830,28 @@ int main(int argc, char** argv)
         {"POSSESSION", false, 0},
         {"possession_home", false, 0},
         {"possession_away", false, 0},
+
+        // Replay / post-goal demo path. References identify candidate
+        // functions; they do not by themselves prove state-transition logic.
+        {"PAD_COMMAND_KIND_ONLINE_SKIPREPLAY", true, 0x82057F94},
+        {"PAD_COMMAND_KIND_DEMO_SKIP", true, 0x82058634},
+        {"REPLAY_MOMENT", true, 0x82058E48},
+        {"REPLAY_CUT", true, 0x82058E58},
+        {"REPLAY_STATUS", true, 0x82058E78},
+        {"RECORD_REPLAY", true, 0x82016544},
+        {"CreateObjectReplaySkipSetting", true, 0x8206A1F4},
+        {"Match/MatchReplaySkipSetting", true, 0x8206A214},
+        {"OptionReplaySkip::CreateObject", true, 0x8206B22C},
+        {"Option/SysSettings/MenuReplaySkip", true, 0x8206B24C},
+        {"MainGameListenerStart", true, 0x82016710},
+        {"MatchEndListener", true, 0x8201AD38},
+        {"replay_skip", true, 0x820C9AA8},
+        {"**GOALDEMO**%d:", true, 0x82022F28},
     };
     const char* keywords[] = {"possess", "looseball", "loose_ball", "ball_state", "control_team", "cursor_player",
-                              "last_took", "last_touch", "receiveplayeraction", "ballcontrol", "ballstate"};
+                              "last_took", "last_touch", "receiveplayeraction", "ballcontrol", "ballstate",
+                              "replay", "skipreplay", "demo_skip", "goaldemo", "matchreplayskip",
+                              "replay_status", "replay_moment", "replay_cut", "pad_command_kind"};
 
     struct KwStr { uint32_t addr; std::string sec, text; };
     std::vector<KwStr> kwStrings;
@@ -1174,7 +1193,7 @@ int main(int argc, char** argv)
     std::ostringstream T, J;
     auto secOf = [&](uint32_t a) { auto* s = c.mem.find(a); return s ? s->name : std::string("?"); };
 
-    T << "PES 2018 (Xbox 360) - static string xrefs for ball-possession analysis\n";
+    T << "PES 2018 (Xbox 360) - static string xrefs for replay and ball-state analysis\n";
     T << "=====================================================================\n";
     T << "Tool: tools/xex_string_xrefs.cpp (Image::ParseImage + ppc::Disassemble). Read-only static analysis.\n\n";
     T << "Image: base=" << hex8(IMG_LO) << " size=" << c.image.size << " entry=" << hex8(uint32_t(c.image.entry_point)) << "\n";
@@ -1209,7 +1228,7 @@ int main(int argc, char** argv)
         if (!any)
             T << "  " << (tg[t].primary ? "[primary]   " : "[secondary] ") << tg[t].name << " : NOT FOUND as a NUL-terminated ASCII string\n";
     }
-    T << "\n== 2. Every string containing a possession/ball-control keyword ==\n";
+    T << "\n== 2. Every string containing a replay/skip/goal/ball-control keyword ==\n";
     for (auto& k : kwStrings)
         T << "  " << hex8(k.addr) << " (" << k.sec << ")  \"" << (k.text.size() > 120 ? k.text.substr(0, 120) + "..." : k.text) << "\"\n";
 
