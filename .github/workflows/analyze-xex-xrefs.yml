@@ -318,7 +318,6 @@ jobs:
           done
           $TOOL "$XEX" "$OUT" --refs 0x82038300 0x82038348 > "$OUT/followup56_goal_event_string_refs.txt"
           $TOOL "$XEX" "$OUT" --refs 0x8203864C 0x820386A0 > "$OUT/followup56_goal_running_action_string_refs.txt"
-          $TOOL "$XEX" "$OUT" --strings > "$OUT/followup56_strings_all.txt"
 
           # Continue from the GoalEventRunningAction vtable: inspect adjacent virtual
           # methods and the career/demo state-machine source markers.
