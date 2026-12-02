@@ -335,6 +335,9 @@ jobs:
             analysis/out/vtable_ptrrefs_*.txt
             analysis/out/vtable_code_refs_*.txt
             analysis/out/method_slot_ptrrefs_*.txt
+            analysis/out/start_path_*.asm
+            analysis/out/start_path_*_callers.txt
+            analysis/out/start_path_imm_*.txt
             analysis/out/imm_global_offset_*.txt
             analysis/out/match_event_table_16x44.txt
             analysis/out/trace_*_callers.txt
