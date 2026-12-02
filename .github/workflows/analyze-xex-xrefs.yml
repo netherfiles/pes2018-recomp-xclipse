@@ -95,6 +95,9 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82C08080 > analysis/out/option_replay_skip_factory.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82ABC020 > analysis/out/replay_skip_setting_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82C08080 > analysis/out/option_replay_skip_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82AAB2D8 > analysis/out/match_status_accessor.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82AAB2D8 > analysis/out/match_status_accessor_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x827E5274 1100 > analysis/out/match_state_table_accessors.asm
 
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
@@ -107,5 +110,8 @@ jobs:
             analysis/out/option_replay_skip_factory.asm
             analysis/out/replay_skip_setting_callers.txt
             analysis/out/option_replay_skip_callers.txt
+            analysis/out/match_status_accessor.asm
+            analysis/out/match_status_accessor_callers.txt
+            analysis/out/match_state_table_accessors.asm
           if-no-files-found: error
           retention-days: 14
