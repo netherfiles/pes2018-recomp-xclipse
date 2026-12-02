@@ -310,6 +310,17 @@ jobs:
           $TOOL "$XEX" "$OUT" --imm 113 > "$OUT/start_path_imm_113.txt"
           $TOOL "$XEX" "$OUT" --imm 605 > "$OUT/start_path_imm_605.txt"
 
+          # Follow START ID classifiers and the remaining DEMO_SKIP command producers.
+          for fn in 0x8285D4C0 0x8285D468 0x8285EB30 0x82894F10 0x82DE5510 0x82DFB5D0 0x82B48F68 0x82BB5E18 0x82D44318 0x82AE1EB8 0x82599458; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/replay_input_path_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/replay_input_path_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/replay_input_path_${tag}_ptrrefs.txt"
+          done
+          $TOOL "$XEX" "$OUT" --refs 0x820C9AA8 0x820C9AAC > "$OUT/replay_skip_string_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x82057F94 0x82057F98 > "$OUT/online_skipreplay_string_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x82058634 0x82058638 > "$OUT/demo_skip_string_refs.txt"
+
           # Resolve nearby vtable-like data blocks and references to method pointers.
           for addr in 0x82042474 0x820424CC 0x82042A4C 0x82042A6C 0x82042A88 0x82042A8C 0x82042AA8 0x82042AC4 0x82042AC8 0x82041ED0 0x82041ED4 0x82041EF0; do
             tag=${addr#0x}
@@ -338,6 +349,12 @@ jobs:
             analysis/out/start_path_*.asm
             analysis/out/start_path_*_callers.txt
             analysis/out/start_path_imm_*.txt
+            analysis/out/replay_input_path_*.asm
+            analysis/out/replay_input_path_*_callers.txt
+            analysis/out/replay_input_path_*_ptrrefs.txt
+            analysis/out/replay_skip_string_refs.txt
+            analysis/out/online_skipreplay_string_refs.txt
+            analysis/out/demo_skip_string_refs.txt
             analysis/out/imm_global_offset_*.txt
             analysis/out/match_event_table_16x44.txt
             analysis/out/trace_*_callers.txt
