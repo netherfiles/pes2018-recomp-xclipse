@@ -112,7 +112,7 @@ android {
 
     // One executable, one app: PES 2017 is installed from the disc as it is.
     defaultConfig {
-        resValue("string", "app_name", "PES 2018")
+        resValue("string", "app_name", "PES 2018 Xclipse Edition")
     }
 
     // -PprebuiltNative=<dir with arm64-v8a/*.so> packages libraries built by
