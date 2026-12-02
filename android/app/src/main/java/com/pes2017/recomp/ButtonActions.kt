@@ -1,15 +1,5 @@
 package com.pes2017.recomp
 
-/**
- * Estado de posse usado para escolher os nomes exibidos nos quatro botões
- * principais.
- */
-enum class Possession {
-    UNKNOWN,
-    ATTACK,
-    DEFENSE,
-}
-
 /** Direção reconhecida quando o jogador arrasta o dedo sobre um botão. */
 enum class DragDirection {
     NONE,
@@ -29,10 +19,10 @@ data class FaceAction(
     val name: String,
 )
 
-/** Ações disponíveis para um botão de face em ataque e defesa. */
+/** Dois rótulos fixos: ação principal e função secundária. */
 data class FaceButtonActions(
-    val attack: FaceAction,
-    val defense: FaceAction? = null,
+    val main: FaceAction,
+    val secondary: FaceAction,
 )
 
 /**
@@ -111,23 +101,23 @@ object ButtonActions {
     private val faceActions: Map<String, FaceButtonActions> = mapOf(
 
         "a" to FaceButtonActions(
-            attack = FaceAction("PASSE"),
-            defense = FaceAction("MARCAR"),
+            main = FaceAction("PASSE"),
+            secondary = FaceAction("MARCAR"),
         ),
 
         "b" to FaceButtonActions(
-            attack = FaceAction("CRUZAMENTO"),
-            defense = FaceAction("CARRINHO"),
+            main = FaceAction("CRUZAMENTO"),
+            secondary = FaceAction("CARRINHO"),
         ),
 
         "x" to FaceButtonActions(
-            attack = FaceAction("CHUTE"),
-            defense = FaceAction("MARCAR COM OUTRO JOGADOR"),
+            main = FaceAction("CHUTE"),
+            secondary = FaceAction("MARCAR COM O OUTRO"),
         ),
 
         "y" to FaceButtonActions(
-            attack = FaceAction("PASSE EM PROFUNDIDADE"),
-            defense = FaceAction("SAIR COM GOLEIRO"),
+            main = FaceAction("PASSE PROFUNDIDADE"),
+            secondary = FaceAction("SAIR COM GOLEIRO"),
         ),
     )
 
