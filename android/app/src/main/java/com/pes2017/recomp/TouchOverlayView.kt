@@ -1,3 +1,4 @@
+// The build pipeline also applies the guarded career-replay START compatibility patch in build.sh.
 package com.pes2017.recomp
 
 import android.annotation.SuppressLint
