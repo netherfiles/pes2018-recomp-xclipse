@@ -14,6 +14,7 @@ on:
   push:
     branches:
       - pes2018
+      - teste-start-flag-zero
     paths:
       - "android/app/src/main/java/com/pes2017/recomp/TouchOverlayView.kt"
       - ".github/workflows/build-apk.yml"
@@ -132,6 +133,7 @@ jobs:
           CCACHE_DIR: /home/runner/.ccache-pes
           CCACHE_MAXSIZE: 5G
           DIAGNOSTICS: ${{ inputs.diagnostics && 'ON' || 'OFF' }}
+          CAREER_REPLAY_FORCE_START: "1"
         run: bash build.sh 2>&1 | tee "$RUNNER_TEMP/build-log.txt"
 
       - name: Salvar cache do compilador
