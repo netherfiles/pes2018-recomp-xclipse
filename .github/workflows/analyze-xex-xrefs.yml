@@ -259,6 +259,17 @@ jobs:
             ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers "$fn" > "analysis/out/pad_command_dispatch_${name}_callers.txt"
           done
 
+      - name: Resolve input handler vtables and neighboring methods
+        run: |
+          set -euo pipefail
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x82042A40 4 48 > analysis/out/input_vtable_82042A40.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x82041EC0 4 32 > analysis/out/input_vtable_82041EC0.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x82042440 4 48 > analysis/out/input_vtable_82042440.txt
+          for fn in 0x82955800 0x82955C38 0x82955F20 0x82956000 0x8295A260 0x8295A2D8; do
+            name=${fn#0x}
+            ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers "$fn" > "analysis/out/input_method_${name}_callers.txt"
+          done
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
@@ -271,6 +282,8 @@ jobs:
             analysis/out/pad_command_dispatch_*_callers.txt
             analysis/out/event_predicate_*_callers.txt
             analysis/out/pointer_refs_*.txt
+            analysis/out/input_vtable_*.txt
+            analysis/out/input_method_*_callers.txt
             analysis/out/imm_global_offset_*.txt
             analysis/out/match_event_table_16x44.txt
             analysis/out/trace_*_callers.txt
