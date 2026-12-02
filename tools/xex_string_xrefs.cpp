@@ -654,6 +654,11 @@ int main(int argc, char** argv)
             mA = strtoul(argv[++i], nullptr, 0);
             mB = strtoul(argv[++i], nullptr, 0);
         }
+        else if (a == "--ptrrefs" && i + 1 < argc)
+        {
+            mode = "ptrrefs";
+            mA = strtoul(argv[++i], nullptr, 0);
+        }
         else if (a == "--callers" && i + 1 < argc)
         {
             mode = "callers";
@@ -841,6 +846,26 @@ int main(int argc, char** argv)
                 printf("  <unmapped>");
             printf("\n");
         }
+        return 0;
+    }
+
+    if (mode == "ptrrefs")
+    {
+        const uint32_t target = mA;
+        size_t hits = 0;
+        for (const auto& s : c.image.sections)
+        {
+            for (uint32_t off = 0; off + 4 <= s.size; off += 4)
+            {
+                if (be32(s.data + off) == target)
+                {
+                    printf("%s  section=%s  -> %s\\n",
+                           hex8(s.base + off).c_str(), s.name.c_str(), hex8(target).c_str());
+                    ++hits;
+                }
+            }
+        }
+        printf("total pointer hits: %zu\\n", hits);
         return 0;
     }
 
