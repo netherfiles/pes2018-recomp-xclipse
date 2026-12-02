@@ -57,7 +57,7 @@ jobs:
             $TOOL "$XEX" "$OUT" --dump "$addr" > "$OUT/career_state_writer_${tag}.asm"
             $TOOL "$XEX" "$OUT" --callers "$addr" > "$OUT/career_state_writer_${tag}_callers.txt"
           done
-          for fn in 0x82988608 0x8298C318 0x828066D0 0x828100A0 0x828105A8 0x82806888 0x827FA960 0x827F6090 0x827FEB38 0x827FECE4 0x827FED48 0x827FED34 0x827FECF8 0x82873418 0x8287AB88 0x8287AC80 0x82876050 0x82880978 0x82880E48 0x82882628; do
+          for fn in 0x82988608 0x8298C318 0x828066D0 0x828100A0 0x828105A8 0x82806888 0x827FA960 0x827F6090 0x827FEB38 0x827FECE4 0x827FED48 0x827FED34 0x827FECF8 0x82873418 0x8287AB88 0x8287AC80 0x82876050 0x828801B0 0x8287F7C0 0x828805F8 0x82880978 0x82880E48 0x82882628; do
             tag=${fn#0x}
             $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/career_setter_${tag}.asm"
             $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/career_setter_${tag}_callers.txt"
