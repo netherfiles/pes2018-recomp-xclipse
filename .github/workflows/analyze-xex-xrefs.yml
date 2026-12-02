@@ -310,6 +310,19 @@ jobs:
           $TOOL "$XEX" "$OUT" --imm 113 > "$OUT/start_path_imm_113.txt"
           $TOOL "$XEX" "$OUT" --imm 605 > "$OUT/start_path_imm_605.txt"
 
+          # Trace the enclosing object that owns the GoalEventRunningAction subobject,
+          # plus the virtual validity method invoked by IsPossibleToExecute.
+          for fn in 0x827FE438 0x827FE498 0x828950B0 0x828952B8 0x82894F10 0x82893FD0; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup59_dispatch_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup59_dispatch_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/followup59_dispatch_${tag}_ptrrefs.txt"
+          done
+          $TOOL "$XEX" "$OUT" --table 0x820339C0 4 24 > "$OUT/followup59_action_vtable_full.txt"
+          $TOOL "$XEX" "$OUT" --imm 44 > "$OUT/followup59_vcall_offset_44.txt"
+          $TOOL "$XEX" "$OUT" --imm 8 > "$OUT/followup59_vcall_offset_8.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x820339C0 0x82033A20 > "$OUT/followup59_action_vtable_refs.txt"
+
           # Resolve constructors and object lifecycle for the GoalEventRunningAction vtable.
           for fn in 0x827F5A20 0x827F8098 0x82894EC0 0x82895718 0x82893FD0; do
             tag=${fn#0x}
@@ -388,6 +401,10 @@ jobs:
             analysis/out/followup56_*.asm
             analysis/out/followup56_*_callers.txt
             analysis/out/followup56_*.txt
+            analysis/out/followup59_*.asm
+            analysis/out/followup59_*_callers.txt
+            analysis/out/followup59_*_ptrrefs.txt
+            analysis/out/followup59_*.txt
             analysis/out/replay_input_path_*_callers.txt
             analysis/out/replay_input_path_*_ptrrefs.txt
             analysis/out/replay_skip_string_refs.txt
