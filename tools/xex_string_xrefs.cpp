@@ -946,7 +946,7 @@ int main(int argc, char** argv)
                               "replay", "skipreplay", "demo_skip", "goaldemo", "matchreplayskip",
                               "replay_status", "replay_moment", "replay_cut", "pad_command_kind",
                               "pad_command", "pad_id", "padinput", "pad_input", "padcommand",
-                              "xinput", "keystroke", "controller"};
+                              "xinput", "keystroke", "controller", "listener", "game_mode", "gamemode", "demoplayback"};
 
     struct KwStr { uint32_t addr; std::string sec, text; };
     std::vector<KwStr> kwStrings;
