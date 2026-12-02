@@ -833,11 +833,18 @@ int main(int argc, char** argv)
 
         // Replay / post-goal demo path. References identify candidate
         // functions; they do not by themselves prove state-transition logic.
+        {"PAD_COMMAND_KIND_INTERACTIVE_GOALDEMO", true, 0x82057D74},
         {"PAD_COMMAND_KIND_ONLINE_SKIPREPLAY", true, 0x82057F94},
         {"PAD_COMMAND_KIND_DEMO_SKIP", true, 0x82058634},
+        {"PAD_ID_START", true, 0x82058E18},
         {"REPLAY_MOMENT", true, 0x82058E48},
         {"REPLAY_CUT", true, 0x82058E58},
         {"REPLAY_STATUS", true, 0x82058E78},
+        {"FIX_DEMO_CUT", true, 0x82058E98},
+        {"FIX_DEMO_SCENE", true, 0x82058EA8},
+        {"FIX_DEMO_STATUS", true, 0x82058EB8},
+        {"MATCH_PHASE", true, 0x8205914C},
+        {"MATCH_STATUS", true, 0x82059158},
         {"RECORD_REPLAY", true, 0x82016544},
         {"CreateObjectReplaySkipSetting", true, 0x8206A1F4},
         {"Match/MatchReplaySkipSetting", true, 0x8206A214},
