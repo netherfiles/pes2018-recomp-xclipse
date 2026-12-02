@@ -310,6 +310,13 @@ jobs:
           $TOOL "$XEX" "$OUT" --imm 113 > "$OUT/start_path_imm_113.txt"
           $TOOL "$XEX" "$OUT" --imm 605 > "$OUT/start_path_imm_605.txt"
 
+          # Resolve the vtable that owns GoalEventRunningAction::IsPossibleToExecute.
+          $TOOL "$XEX" "$OUT" --refs 0x820339E8 0x820339F0 > "$OUT/goal_event_running_action_vtable_refs.txt"
+          $TOOL "$XEX" "$OUT" --ptrrefs 0x820339EC > "$OUT/goal_event_running_action_vtable_ptrrefs.txt"
+          $TOOL "$XEX" "$OUT" --table 0x820339C0 4 24 > "$OUT/goal_event_running_action_vtable_nearby.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x82894F10 0x82894F14 > "$OUT/goal_event_running_action_code_refs.txt"
+          $TOOL "$XEX" "$OUT" --dump 0x82894E80 > "$OUT/goal_event_running_action_context.asm"
+
           # Follow START ID classifiers and the remaining DEMO_SKIP command producers.
           for fn in 0x8285D4C0 0x8285D468 0x8285EB30 0x82894F10 0x82DE5510 0x82DFB5D0 0x82B48F68 0x82BB5E18 0x82D44318 0x82AE1EB8 0x82599458; do
             tag=${fn#0x}
@@ -350,6 +357,8 @@ jobs:
             analysis/out/start_path_*_callers.txt
             analysis/out/start_path_imm_*.txt
             analysis/out/replay_input_path_*.asm
+            analysis/out/goal_event_running_action_*.txt
+            analysis/out/goal_event_running_action_context.asm
             analysis/out/replay_input_path_*_callers.txt
             analysis/out/replay_input_path_*_ptrrefs.txt
             analysis/out/replay_skip_string_refs.txt
