@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prioritize PAD_ID_START before replay callbacks can consume it in career handlers."""
+"""Prioritize the START callback in state 5 of career replay callback dispatch."""
 from pathlib import Path
 import glob
 import sys
@@ -23,7 +23,7 @@ def load_function(address):
 def patch_function(address, injections, return_label):
     path, text, start, end, block = load_function(address)
     markers = [line.strip() for injection in injections for line in injection.splitlines()
-               if "CAREER_REPLAY_START_TYPE" in line]
+               if "CAREER_REPLAY_START_ORDER" in line]
     if all(marker in block for marker in markers):
         print(f"career replay patch: already present in sub_{address}")
         return
@@ -40,67 +40,23 @@ def patch_function(address, injections, return_label):
         rebuilt += injection + "\n\t" + CALL + pieces[i + 1]
     text = text[:start] + rebuilt + text[end:]
     path.write_text(text, encoding="utf-8")
-    print(f"career replay patch: patched sub_{address} in {path}")
+    print(f"career replay patch: prioritized state-5 START order in sub_{address}")
 
-type8_first = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH_A: prioritize START before the state-5 replay callback.
-\tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
-\t\tctx.lr = 0x82880378;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r30.u32;
-\t\tsub_8287A8F0(ctx, base);
-\t\tif (ctx.r3.u32 != 0) goto loc_828802A4;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r30.u32;
-\t\tctx.r5.u32 = 0x8287A2B8;
-\t\tctx.r6.u32 = 0x8287A8F0;
-\t\tctx.r7.u32 = 0x8287A5F8;
-\t}
+def swap_callbacks(state_ptr, label, start_addr, other_addr):
+    return f"""\n\t// CAREER_REPLAY_START_ORDER_{label}: state 5 dispatches r7 before r6; put START in r7.
+\tif (PPC_LOAD_U32({state_ptr}.u32 + 28) == 5) {{
+\t\tctx.r6.u32 = 0x{other_addr};
+\t\tctx.r7.u32 = 0x{start_addr};
+\t}}
 """
 
-type8_second = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH_B: prioritize START before the state-5 replay callback.
-\tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
-\t\tctx.lr = 0x828805A8;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r30.u32;
-\t\tsub_8287A8F0(ctx, base);
-\t\tif (ctx.r3.u32 != 0) goto loc_828802A4;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r30.u32;
-\t\tctx.r5.u32 = 0x8287A2B8;
-\t\tctx.r6.u32 = 0x8287A8F0;
-\t\tctx.r7.u32 = 0x8287A5F8;
-\t}
-"""
+# Type 8 handler: both callback tables use r6=START (8287A8F0), r7=replay handler (8287A5F8).
+type8_a = swap_callbacks("ctx.r30", "TYPE8_A", "8287A8F0", "8287A5F8")
+type8_b = swap_callbacks("ctx.r30", "TYPE8_B", "8287A8F0", "8287A5F8")
 
-type9_first = """\n\t// CAREER_REPLAY_START_TYPE9_STATE5_PATCH_A: prioritize START over the state-5 replay callback.
-\tif (PPC_LOAD_U32(ctx.r29.u32 + 28) == 5) {
-\t\tctx.lr = 0x8287F8CC;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r29.u32;
-\t\tsub_8287A8F0(ctx, base);
-\t\tif (ctx.r3.u32 != 0) goto loc_8287F994;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r29.u32;
-\t\tctx.r5.u32 = 0x8287A2B8;
-\t\tctx.r6.u32 = 0x8287A8F0;
-\t\tctx.r7.u32 = 0x8287A5F8;
-\t}
-"""
+# Type 9 handler: first table is the same pair; second uses 82876050 as START callback.
+type9_a = swap_callbacks("ctx.r29", "TYPE9_A", "8287A8F0", "8287A5F8")
+type9_b = swap_callbacks("ctx.r29", "TYPE9_B", "82876050", "8287D8B0")
 
-type9_second = """\n\t// CAREER_REPLAY_START_TYPE9_STATE5_PATCH_B: prioritize START over the state-5 replay callback.
-\tif (PPC_LOAD_U32(ctx.r29.u32 + 28) == 5) {
-\t\tctx.lr = 0x8288017C;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r29.u32;
-\t\tsub_82876050(ctx, base);
-\t\tif (ctx.r3.u32 != 0) goto loc_8287F994;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r29.u32;
-\t\tctx.r5.u32 = 0x82875960;
-\t\tctx.r6.u32 = 0x82876050;
-\t\tctx.r7.u32 = 0x8287D8B0;
-\t}
-"""
-
-patch_function("828801B0", [type8_first, type8_second], "loc_828802A4:")
-patch_function("8287F7C0", [type9_first, type9_second], "loc_8287F994:")
+patch_function("828801B0", [type8_a, type8_b], "loc_828802A4:")
+patch_function("8287F7C0", [type9_a, type9_b], "loc_8287F994:")
