@@ -1,0 +1,54 @@
+name: Trace replay mode-18 and mode-72 producers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pes2018]
+    paths:
+      - '.github/workflows/trace-replay-mode-producers.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pes2018
+          lfs: false
+      - name: Extract XEX and build analyzer
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full clang cmake ninja-build
+          7z t default.7z.001
+          mkdir -p analysis/input analysis/out
+          7z x default.7z.001 -oanalysis/input -y
+          XEX="$(find analysis/input -type f -iname default.xex -print -quit)"
+          test -n "$XEX"
+          cp "$XEX" analysis/default.xex
+          CC=clang CXX=clang++ cmake -S tools/xex_string_xrefs_build -B build-xrefs -G Ninja
+          cmake --build build-xrefs --parallel 2
+      - name: Trace mode producers and field accessors
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+          for fn in 0x8287AF98 0x828774B8 0x82883440 0x82883518 0x82883648 0x82889290 0x8288A138 0x8288D378 0x8288EC08 0x8298A590 0x82802880 0x828047F8 0x82806C90 0x82807400 0x82807CE8 0x8280BEA8 0x8280D6D0 0x8280DCD0 0x8280DFE0 0x8280FB00 0x82810D08 0x82818708 0x82818880 0x8281A438 0x8281BE60 0x8281CF50 0x8282A1B8 0x8282A260 0x8282D4A0 0x8282D790; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/prod_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/prod_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/prod_${tag}_ptrrefs.txt"
+          done
+          $TOOL "$XEX" "$OUT" --imm 18 > "$OUT/prod_imm18.txt"
+          $TOOL "$XEX" "$OUT" --imm 72 > "$OUT/prod_imm72.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pes2018-replay-mode-producers
+          path: analysis/out/prod_*
+          if-no-files-found: error
+          retention-days: 14
