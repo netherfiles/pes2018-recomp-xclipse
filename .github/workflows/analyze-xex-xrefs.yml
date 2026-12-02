@@ -2,6 +2,11 @@ name: Analyze PES 2018 XEX String Xrefs
 
 on:
   workflow_dispatch:
+  push:
+    branches: [pes2018]
+    paths:
+      - 'tools/xex_string_xrefs.cpp'
+      - '.github/workflows/analyze-xex-xrefs.yml'
 
 permissions:
   contents: read
