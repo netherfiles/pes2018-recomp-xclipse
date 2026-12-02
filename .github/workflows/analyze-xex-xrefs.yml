@@ -102,6 +102,12 @@ jobs:
 
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8317C1E8 > analysis/out/check_pad_input.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8317C1E8 > analysis/out/check_pad_input_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82A921A0 > analysis/out/check_pad_input_helper_82A921A0.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82A921A0 > analysis/out/check_pad_input_helper_82A921A0_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82A92210 > analysis/out/check_pad_input_helper_82A92210.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82A92210 > analysis/out/check_pad_input_helper_82A92210_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82A92290 > analysis/out/check_pad_input_helper_82A92290.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82A92290 > analysis/out/check_pad_input_helper_82A92290_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8316C148 > analysis/out/check_replay_playback.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8316C148 > analysis/out/check_replay_playback_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82AABD78 > analysis/out/replay_state_helper.asm
@@ -167,6 +173,12 @@ jobs:
             analysis/out/option_replay_skip_helper_callers.txt
             analysis/out/check_pad_input.asm
             analysis/out/check_pad_input_callers.txt
+            analysis/out/check_pad_input_helper_82A921A0.asm
+            analysis/out/check_pad_input_helper_82A921A0_callers.txt
+            analysis/out/check_pad_input_helper_82A92210.asm
+            analysis/out/check_pad_input_helper_82A92210_callers.txt
+            analysis/out/check_pad_input_helper_82A92290.asm
+            analysis/out/check_pad_input_helper_82A92290_callers.txt
             analysis/out/check_replay_playback.asm
             analysis/out/check_replay_playback_callers.txt
             analysis/out/replay_state_helper.asm
