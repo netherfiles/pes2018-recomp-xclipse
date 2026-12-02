@@ -310,6 +310,16 @@ jobs:
           $TOOL "$XEX" "$OUT" --imm 113 > "$OUT/start_path_imm_113.txt"
           $TOOL "$XEX" "$OUT" --imm 605 > "$OUT/start_path_imm_605.txt"
 
+          # Resolve constructors and object lifecycle for the GoalEventRunningAction vtable.
+          for fn in 0x827F5A20 0x827F8098 0x82894EC0 0x82895718 0x82893FD0; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup56_owner_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup56_owner_${tag}_callers.txt"
+          done
+          $TOOL "$XEX" "$OUT" --refs 0x82038300 0x82038348 > "$OUT/followup56_goal_event_string_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x8203864C 0x820386A0 > "$OUT/followup56_goal_running_action_string_refs.txt"
+          $TOOL "$XEX" "$OUT" --strings > "$OUT/followup56_strings_all.txt"
+
           # Continue from the GoalEventRunningAction vtable: inspect adjacent virtual
           # methods and the career/demo state-machine source markers.
           $TOOL "$XEX" "$OUT" --ptrrefs 0x820339C0 > "$OUT/followup54_goal_vtable_base_ptrrefs.txt"
