@@ -464,6 +464,27 @@ jobs:
           $TOOL "$XEX" "$OUT" --refs 0x8207C700 0x8207C704 > "$OUT/followup64_startgate_vtable_refs.txt"
           $TOOL "$XEX" "$OUT" --ptrrefs 0x82876050 > "$OUT/followup64_startgate_method_ptrrefs.txt"
 
+      - name: Compare alternate START branch and state writers
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+
+          # State 18 goes through 0x8287AB88 while state 72 goes through
+          # 0x8287AC80. Compare both branches and their upstream owners.
+          for fn in 0x8287AB88 0x82880E48 0x82882628 0x8287AC80 0x82880978; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup65_compare_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup65_compare_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/followup65_compare_${tag}_ptrrefs.txt"
+          done
+
+          # Find code that writes the context mode values used by the branch.
+          $TOOL "$XEX" "$OUT" --imm 18 > "$OUT/followup65_state18_immediates.txt"
+          $TOOL "$XEX" "$OUT" --imm 72 > "$OUT/followup65_state72_immediates.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x82000000 0x82000004 > "$OUT/followup65_placeholder_refs.txt"
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
