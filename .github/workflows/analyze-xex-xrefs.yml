@@ -296,6 +296,20 @@ jobs:
             $TOOL "$XEX" "$OUT" --callers "$addr" > "${OUT}/input_family_${tag}_callers.txt"
           done
 
+          # Expand the four direct callers of the shared input predicate and
+          # the helper it uses, so we can identify the actual mode/state gates.
+          for fn in 0x82953250 0x8295AB90 0x8295AE48 0x82955858 0x82A92EC0; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/start_path_$tag.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/start_path_${tag}_callers.txt"
+          done
+          $TOOL "$XEX" "$OUT" --callers 0x82951BF0 > "$OUT/start_path_82951BF0_callers.txt"
+          $TOOL "$XEX" "$OUT" --callers 0x82A92210 > "$OUT/start_path_82A92210_callers.txt"
+          $TOOL "$XEX" "$OUT" --imm 267 > "$OUT/start_path_imm_267.txt"
+          $TOOL "$XEX" "$OUT" --imm 534 > "$OUT/start_path_imm_534.txt"
+          $TOOL "$XEX" "$OUT" --imm 113 > "$OUT/start_path_imm_113.txt"
+          $TOOL "$XEX" "$OUT" --imm 605 > "$OUT/start_path_imm_605.txt"
+
           # Resolve nearby vtable-like data blocks and references to method pointers.
           for addr in 0x82042474 0x820424CC 0x82042A4C 0x82042A6C 0x82042A88 0x82042A8C 0x82042AA8 0x82042AC4 0x82042AC8 0x82041ED0 0x82041ED4 0x82041EF0; do
             tag=${addr#0x}
