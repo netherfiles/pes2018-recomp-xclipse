@@ -485,6 +485,24 @@ jobs:
           $TOOL "$XEX" "$OUT" --imm 72 > "$OUT/followup65_state72_immediates.txt"
           $TOOL "$XEX" "$OUT" --refs 0x82000000 0x82000004 > "$OUT/followup65_placeholder_refs.txt"
 
+      - name: Trace career replay mode state field
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+
+          # The branch selector reads byte [context + 2364] and compares 18/72.
+          # Find every immediate use of that field and inspect the callers.
+          $TOOL "$XEX" "$OUT" --imm 2364 > "$OUT/followup66_offset2364_all_refs.txt"
+          $TOOL "$XEX" "$OUT" --imm 18 > "$OUT/followup66_state18_all_refs.txt"
+          $TOOL "$XEX" "$OUT" --imm 72 > "$OUT/followup66_state72_all_refs.txt"
+          for fn in 0x8287AB88 0x8287AC80 0x82880978 0x82880E48 0x82882628 0x8287A9B8 0x8287EF90; do
+            tag=$(printf '%s' "$fn" | sed 's/^0x//')
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup66_state_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup66_state_${tag}_callers.txt"
+          done
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
@@ -540,6 +558,9 @@ jobs:
             analysis/out/followup65_*_callers.txt
             analysis/out/followup65_*_ptrrefs.txt
             analysis/out/followup65_*.txt
+            analysis/out/followup66_*.asm
+            analysis/out/followup66_*_callers.txt
+            analysis/out/followup66_*.txt
             analysis/out/replay_input_path_*_callers.txt
             analysis/out/replay_input_path_*_ptrrefs.txt
             analysis/out/replay_skip_string_refs.txt
