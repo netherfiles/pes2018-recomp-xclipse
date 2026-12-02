@@ -856,6 +856,8 @@ int main(int argc, char** argv)
         {"Match/ReplayDirectInit", true, 0x821ACA74},
         {"Match/MatchReplay", true, 0x821ACCCC},
         {"Match/MatchDirectReplay", true, 0x821ACD4C},
+        {"CheckDemoActionMoment", true, 0x8221705C},
+        {"CheckPlayingHighlight", true, 0x82217074},
         {"CheckReplayPlayback", true, 0x8221708C},
         {"REPLAY_END", true, 0x82213A98},
         {"match_replay_finish", true, 0x821BF858},
