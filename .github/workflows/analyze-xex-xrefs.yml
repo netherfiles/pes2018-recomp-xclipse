@@ -536,6 +536,10 @@ jobs:
             analysis/out/followup64_*_callers.txt
             analysis/out/followup64_*_ptrrefs.txt
             analysis/out/followup64_*.txt
+            analysis/out/followup65_*.asm
+            analysis/out/followup65_*_callers.txt
+            analysis/out/followup65_*_ptrrefs.txt
+            analysis/out/followup65_*.txt
             analysis/out/replay_input_path_*_callers.txt
             analysis/out/replay_input_path_*_ptrrefs.txt
             analysis/out/replay_skip_string_refs.txt
