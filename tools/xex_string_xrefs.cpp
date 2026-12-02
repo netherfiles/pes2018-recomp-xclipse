@@ -928,11 +928,21 @@ int main(int argc, char** argv)
         {"STATE_REPLAY", true, 0x82300108},
         {"replay_skip", true, 0x820C9AA8},
         {"**GOALDEMO**%d:", true, 0x82022F28},
+        {"XamInputGetKeystrokeEx", false, 0},
+        {"XInputGetState", false, 0},
+        {"XamInputGetState", false, 0},
+        {"XInputGetKeystroke", false, 0},
+        {"PadCommand", false, 0},
+        {"PadInput", false, 0},
+        {"PAD_COMMAND", false, 0},
+        {"PAD_ID", false, 0},
     };
     const char* keywords[] = {"possess", "looseball", "loose_ball", "ball_state", "control_team", "cursor_player",
                               "last_took", "last_touch", "receiveplayeraction", "ballcontrol", "ballstate",
                               "replay", "skipreplay", "demo_skip", "goaldemo", "matchreplayskip",
-                              "replay_status", "replay_moment", "replay_cut", "pad_command_kind"};
+                              "replay_status", "replay_moment", "replay_cut", "pad_command_kind",
+                              "pad_command", "pad_id", "padinput", "pad_input", "padcommand",
+                              "xinput", "keystroke", "controller"};
 
     struct KwStr { uint32_t addr; std::string sec, text; };
     std::vector<KwStr> kwStrings;
