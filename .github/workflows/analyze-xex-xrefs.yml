@@ -373,6 +373,9 @@ jobs:
             analysis/out/replay_input_path_*.asm
             analysis/out/goal_event_running_action_*.txt
             analysis/out/goal_event_running_action_context.asm
+            analysis/out/followup54_*.asm
+            analysis/out/followup54_*_callers.txt
+            analysis/out/followup54_*.txt
             analysis/out/replay_input_path_*_callers.txt
             analysis/out/replay_input_path_*_ptrrefs.txt
             analysis/out/replay_skip_string_refs.txt
