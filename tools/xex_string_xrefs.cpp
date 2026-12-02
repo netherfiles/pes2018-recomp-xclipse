@@ -637,7 +637,7 @@ int main(int argc, char** argv)
     }
     const std::string outDir = argv[2];
     std::string mode;
-    uint32_t mA = 0, mB = 0, mN = 0;
+    uint32_t mA = 0, mB = 0, mN = 0, mStride = 0, mCount = 0;
     for (int i = 3; i < argc; i++)
     {
         std::string a = argv[i];
@@ -658,6 +658,13 @@ int main(int argc, char** argv)
         {
             mode = "callers";
             mA = strtoul(argv[++i], nullptr, 0);
+        }
+        else if (a == "--table" && i + 3 < argc)
+        {
+            mode = "table";
+            mA = strtoul(argv[++i], nullptr, 0);
+            mStride = strtoul(argv[++i], nullptr, 0);
+            mCount = strtoul(argv[++i], nullptr, 0);
         }
     }
 
@@ -778,6 +785,34 @@ int main(int argc, char** argv)
         }
         return 0;
     }
+    if (mode == "table")
+    {
+        if (!mStride || !mCount || mCount > 10000)
+        {
+            fprintf(stderr, "invalid table stride/count\\n");
+            return 2;
+        }
+        for (uint32_t i = 0; i < mCount; ++i)
+        {
+            const uint32_t entry = mA + i * mStride;
+            uint32_t first = 0, second = 0;
+            if (!c.mem.r32(entry, first))
+            {
+                printf("%s  <unmapped>\\n", hex8(entry).c_str());
+                continue;
+            }
+            std::string name;
+            const bool hasName = c.mem.cstr(first, name, 2);
+            printf("[%03u] %s  first=%s", i, hex8(entry).c_str(), hex8(first).c_str());
+            if (hasName)
+                printf("  name=\\\"%s\\\"", name.c_str());
+            if (mStride >= 8 && c.mem.r32(entry + 4, second))
+                printf("  second=%s (%u)", hex8(second).c_str(), second);
+            printf("\\n");
+        }
+        return 0;
+    }
+
     if (mode == "refs")
     {
         std::map<uint32_t, std::vector<std::string>> byFunc;
