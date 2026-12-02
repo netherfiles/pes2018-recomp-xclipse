@@ -1589,20 +1589,29 @@ class TouchOverlayView @JvmOverloads constructor(
 
         // A restrained glass highlight unifies the non-face controls without
         // changing their touch bounds or the existing button artwork.
-        if (!isFaceButton) {
-            highlightPaint.color = Color.argb(
-                (alpha * fadeFactor * (if (pressed) 105 else 62)).toInt().coerceIn(0, 255),
-                255, 255, 255,
-            )
-            highlightPaint.strokeWidth = max(1f, r * 0.035f)
-            tempRect.set(
-                cx - r * 0.72f,
-                cy - r * 0.72f,
-                cx + r * 0.72f,
-                cy + r * 0.72f,
-            )
-            canvas.drawArc(tempRect, -150f, 105f, false, highlightPaint)
-        }
+        // Premium outer bevel: a crisp rim and a soft upper reflection tie
+        // every control family together while leaving its hit area untouched.
+        stroke.color = Color.argb(
+            (alpha * fadeFactor * (if (pressed) 235 else 145)).toInt().coerceIn(0, 255),
+            Color.red(if (isFaceButton || isRT || isLT) glowColor else 0xFF94A3B8.toInt()),
+            Color.green(if (isFaceButton || isRT || isLT) glowColor else 0xFF94A3B8.toInt()),
+            Color.blue(if (isFaceButton || isRT || isLT) glowColor else 0xFF94A3B8.toInt()),
+        )
+        stroke.strokeWidth = max(1f, r * 0.028f)
+        canvas.drawCircle(cx, cy, r - stroke.strokeWidth * 0.5f, stroke)
+
+        highlightPaint.color = Color.argb(
+            (alpha * fadeFactor * (if (pressed) 120 else 72)).toInt().coerceIn(0, 255),
+            255, 255, 255,
+        )
+        highlightPaint.strokeWidth = max(1f, r * 0.032f)
+        tempRect.set(
+            cx - r * 0.76f,
+            cy - r * 0.76f,
+            cx + r * 0.76f,
+            cy + r * 0.76f,
+        )
+        canvas.drawArc(tempRect, -150f, 105f, false, highlightPaint)
     }
 
     private fun drawActionLabel(
