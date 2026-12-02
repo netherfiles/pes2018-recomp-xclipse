@@ -1589,7 +1589,7 @@ class TouchOverlayView @JvmOverloads constructor(
 
         // A restrained glass highlight unifies the non-face controls without
         // changing their touch bounds or the existing button artwork.
-        // Premium glass finish (visual only): preserves all input geometry.
+        // Premium glass finish (visual only): preserves all input geometry and timing.
         // Premium outer bevel: a crisp rim and a soft upper reflection tie
         // every control family together while leaving its hit area untouched.
         stroke.color = Color.argb(
