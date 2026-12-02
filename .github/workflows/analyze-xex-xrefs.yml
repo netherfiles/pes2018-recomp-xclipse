@@ -293,7 +293,7 @@ jobs:
           for addr in 0x82951AE0 0x82951BF0 0x8294DEA0 0x8294D1A8 0x8294DDB0 0x82955ED0 0x829557F0 0x829549F8 0x829551C8 0x82955908 0x82955C38 0x82956000 0x82959148 0x8295A260 0x8295A2D8; do
             tag=${addr#0x}
             $TOOL "$XEX" "$OUT" --dump "$addr" > "$OUT/input_family_$tag.asm"
-            $TOOL "$XEX" "$OUT" --callers "$addr" > "$OUT/input_family_$tag_callers.txt"
+            $TOOL "$XEX" "$OUT" --callers "$addr" > "${OUT}/input_family_${tag}_callers.txt"
           done
 
           # Resolve nearby vtable-like data blocks and references to method pointers.
@@ -316,6 +316,11 @@ jobs:
             analysis/out/pointer_refs_*.txt
             analysis/out/input_vtable_*.txt
             analysis/out/input_method_*_callers.txt
+            analysis/out/input_family_*.asm
+            analysis/out/input_family_*_callers.txt
+            analysis/out/vtable_ptrrefs_*.txt
+            analysis/out/vtable_code_refs_*.txt
+            analysis/out/method_slot_ptrrefs_*.txt
             analysis/out/imm_global_offset_*.txt
             analysis/out/match_event_table_16x44.txt
             analysis/out/trace_*_callers.txt
