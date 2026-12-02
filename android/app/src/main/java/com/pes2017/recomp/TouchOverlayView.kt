@@ -1378,7 +1378,13 @@ class TouchOverlayView @JvmOverloads constructor(
                 stroke,
             )
 
-            text.textSize = r * 0.58f
+            // Compact, width-fitted lettering keeps long trigger labels inside the button.
+            text.textSize = r * 0.46f
+            val triggerTextWidth = r * 1.62f
+            val measuredLabelWidth = text.measureText(label).coerceAtLeast(1f)
+            if (measuredLabelWidth > triggerTextWidth) {
+                text.textSize *= triggerTextWidth / measuredLabelWidth
+            }
             text.color = Color.WHITE
 
             canvas.drawText(
@@ -1579,6 +1585,23 @@ class TouchOverlayView @JvmOverloads constructor(
                 cy - (text.descent() + text.ascent()) * 0.5f,
                 text,
             )
+        }
+
+        // A restrained glass highlight unifies the non-face controls without
+        // changing their touch bounds or the existing button artwork.
+        if (!isFaceButton) {
+            highlightPaint.color = Color.argb(
+                (alpha * fadeFactor * (if (pressed) 105 else 62)).toInt().coerceIn(0, 255),
+                255, 255, 255,
+            )
+            highlightPaint.strokeWidth = max(1f, r * 0.035f)
+            tempRect.set(
+                cx - r * 0.72f,
+                cy - r * 0.72f,
+                cx + r * 0.72f,
+                cy + r * 0.72f,
+            )
+            canvas.drawArc(tempRect, -150f, 105f, false, highlightPaint)
         }
     }
 
