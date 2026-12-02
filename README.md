@@ -173,6 +173,7 @@ This port stands on other people's work.
 - **[SDL3](https://libsdl.org)**, **[Dear ImGui](https://github.com/ocornut/imgui)**,
   **[FFmpeg](https://ffmpeg.org)**, **[RenderDoc](https://renderdoc.org)** (`renderdoc_app.h`, GPU capture).
 - **Barlow Condensed** (Jeremy Tribby, SIL OFL 1.1; `third_party/fonts`): launcher typeface.
+- **[ChatGPT](https://chatgpt.com/)** by OpenAI: technical assistance with the investigation and implementation of the career-mode replay START callback-order fix.
 - **Android NDK / SDK / Gradle** and the **Khronos Vulkan** headers and SPIR-V tooling.
 - **Konami**: *Pro Evolution Soccer 2018* is their game and property. This project contains none of it and
   is not affiliated with or endorsed by Konami. The app's icon (drawn by `tools/make_artwork.py`), menu
