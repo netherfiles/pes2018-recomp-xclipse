@@ -161,6 +161,15 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 534 > analysis/out/imm_pad_command_demo_skip_534.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 113 > analysis/out/imm_pad_id_start_113.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 605 > analysis/out/imm_pad_id_start_605.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 107 > analysis/out/imm_event_107.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 108 > analysis/out/imm_event_108.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 109 > analysis/out/imm_event_109.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 110 > analysis/out/imm_event_110.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 111 > analysis/out/imm_event_111.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x82955908 0x8295590C > analysis/out/pad_fn_82955908_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x82956000 0x82956004 > analysis/out/pad_fn_82956000_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82959270 > analysis/out/pad_bit_scan_82959270.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82959270 > analysis/out/pad_bit_scan_82959270_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82578748 > analysis/out/pad_command_candidate_82578748.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82578748 > analysis/out/pad_command_candidate_82578748_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82578A18 > analysis/out/pad_command_candidate_82578A18.asm
@@ -189,6 +198,15 @@ jobs:
           path: |
             analysis/out/xrefs_possession.txt
             analysis/out/xrefs_possession.json
+            analysis/out/imm_event_107.txt
+            analysis/out/imm_event_108.txt
+            analysis/out/imm_event_109.txt
+            analysis/out/imm_event_110.txt
+            analysis/out/imm_event_111.txt
+            analysis/out/pad_fn_82955908_refs.txt
+            analysis/out/pad_fn_82956000_refs.txt
+            analysis/out/pad_bit_scan_82959270.asm
+            analysis/out/pad_bit_scan_82959270_callers.txt
             analysis/out/controller_setting_factory.asm
             analysis/out/replay_skip_setting_factory.asm
             analysis/out/replay_skip_setting_factory_callers.txt
