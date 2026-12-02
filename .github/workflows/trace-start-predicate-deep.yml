@@ -1,0 +1,67 @@
+name: Trace START predicate internals
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pes2018]
+    paths:
+      - '.github/workflows/trace-start-predicate-deep.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pes2018
+          lfs: false
+
+      - name: Verify and extract XEX
+        run: |
+          set -euo pipefail
+          for f in default.7z.001 default.7z.002 default.7z.003 default.7z.004; do test -s "$f"; done
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full clang cmake ninja-build
+          7z t default.7z.001
+          mkdir -p analysis/input analysis/out
+          7z x default.7z.001 -oanalysis/input -y
+          XEX="$(find analysis/input -type f -iname default.xex -print -quit)"
+          test -n "$XEX"
+          cp "$XEX" analysis/default.xex
+
+      - name: Build analyzer
+        run: |
+          set -euo pipefail
+          CC=clang CXX=clang++ cmake -S tools/xex_string_xrefs_build -B build-xrefs -G Ninja
+          cmake --build build-xrefs --parallel 2
+          test -x build-xrefs/xex_string_xrefs
+
+      - name: Trace predicate and replay gates
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+          for fn in 0x82873418 0x8287A058 0x8287A8F0 0x82876050 0x8287A5F8 0x8287D8B0 0x82875960 0x8287AC80 0x8287AD28 0x8287F7C0 0x828801B0 0x8285D890; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/deep_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/deep_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/deep_${tag}_ptrrefs.txt"
+          done
+          for value in 108 109 110 113 115 261 267 60416 14 18 72 2364; do
+            $TOOL "$XEX" "$OUT" --imm "$value" > "$OUT/deep_imm_${value}.txt"
+          done
+          $TOOL "$XEX" "$OUT" --refs 0x82873418 0x8287341C > "$OUT/deep_predicate_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x8207C700 0x8207C780 > "$OUT/deep_replay_vtable_refs.txt"
+
+      - name: Upload trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: start-predicate-deep-trace
+          path: analysis/out/deep_*
+          if-no-files-found: error
+          retention-days: 14
