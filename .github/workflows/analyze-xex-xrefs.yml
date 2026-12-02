@@ -110,6 +110,8 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x827E5274 1100 > analysis/out/match_state_table_accessors.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83D2B548 0x83D2BCF8 > analysis/out/pad_command_name_table_refs.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --refs 0x83D2BCF8 0x83D2C0D8 > analysis/out/pad_id_and_replay_enum_refs.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x83D2B548 8 370 > analysis/out/pad_command_enum_values.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x83D2BCF8 4 248 > analysis/out/pad_id_enum_values.txt
 
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
@@ -137,5 +139,7 @@ jobs:
             analysis/out/match_state_table_accessors.asm
             analysis/out/pad_command_name_table_refs.txt
             analysis/out/pad_id_and_replay_enum_refs.txt
+            analysis/out/pad_command_enum_values.txt
+            analysis/out/pad_id_enum_values.txt
           if-no-files-found: error
           retention-days: 14
