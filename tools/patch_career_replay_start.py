@@ -42,7 +42,51 @@ def patch_function(address, injections, return_label):
     path.write_text(text, encoding="utf-8")
     print(f"career replay patch: patched sub_{address} in {path}")
 
-type8 = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH: prioritize START over the state-5 replay callback.
+type8_first = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH_A: prioritize START before the state-5 replay callback.
+\tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
+\t\tctx.lr = 0x82880378;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r30.u32;
+\t\tsub_8287A8F0(ctx, base);
+\t\tif (ctx.r3.u32 != 0) goto loc_828802A4;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r30.u32;
+\t\tctx.r5.u32 = 0x8287A2B8;
+\t\tctx.r6.u32 = 0x8287A8F0;
+\t\tctx.r7.u32 = 0x8287A5F8;
+\t}
+"""
+
+type8_second = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH_B: prioritize START before the state-5 replay callback.
+\tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
+\t\tctx.lr = 0x828805A8;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r30.u32;
+\t\tsub_8287A8F0(ctx, base);
+\t\tif (ctx.r3.u32 != 0) goto loc_828802A4;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r30.u32;
+\t\tctx.r5.u32 = 0x8287A2B8;
+\t\tctx.r6.u32 = 0x8287A8F0;
+\t\tctx.r7.u32 = 0x8287A5F8;
+\t}
+"""
+type8_second = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH_B: prioritize START before the state-5 replay callback.
+\tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
+\t\tctx.lr = 0x828805A8;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r30.u32;
+\t\tsub_8287A8F0(ctx, base);
+\t\tif (ctx.r3.u32 != 0) goto loc_828802A4;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r30.u32;
+\t\tctx.r5.u32 = 0x8287A2B8;
+\t\tctx.r6.u32 = 0x8287A8F0;
+\t\tctx.r7.u32 = 0x8287A5F8;
+\t}
+"""
+
+type8_second = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH_B: prioritize START before the state-5 replay callback.
 \tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
 \t\tctx.lr = 0x828805A8;
 \t\tctx.r3.u32 = ctx.r31.u32;
@@ -87,5 +131,5 @@ type9_second = """\n\t// CAREER_REPLAY_START_TYPE9_STATE5_PATCH_B: prioritize ST
 \t}
 """
 
-patch_function("828801B0", [type8], "loc_828802A4:")
+patch_function("828801B0", [type8_first, type8_second], "loc_828802A4:")
 patch_function("8287F7C0", [type9_first, type9_second], "loc_8287F994:")
