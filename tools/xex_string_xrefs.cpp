@@ -1576,3 +1576,5 @@ int main(int argc, char** argv)
     fprintf(stderr, "wrote %s and %s\nreferences: total=%zu confirmed=%zu probable=%zu inconclusive=%zu\n", tp.c_str(), jp.c_str(), hits.size(), nConf, nProb, nInc);
     return 0;
 }
+
+// START replay investigation: expanded event-return and indirect-handler tracing.
