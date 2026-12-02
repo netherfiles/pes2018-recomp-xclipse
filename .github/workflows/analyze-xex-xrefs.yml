@@ -310,6 +310,20 @@ jobs:
           $TOOL "$XEX" "$OUT" --imm 113 > "$OUT/start_path_imm_113.txt"
           $TOOL "$XEX" "$OUT" --imm 605 > "$OUT/start_path_imm_605.txt"
 
+          # Continue from the GoalEventRunningAction vtable: inspect adjacent virtual
+          # methods and the career/demo state-machine source markers.
+          $TOOL "$XEX" "$OUT" --ptrrefs 0x820339C0 > "$OUT/followup54_goal_vtable_base_ptrrefs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x820339C0 0x82033A20 > "$OUT/followup54_goal_vtable_code_refs.txt"
+          for fn in 0x82893730 0x828263D8 0x828263F8 0x82895090 0x82893FD0; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup54_goal_neighbor_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup54_goal_neighbor_${tag}_callers.txt"
+          done
+          $TOOL "$XEX" "$OUT" --refs 0x82302438 0x82302440 > "$OUT/followup54_demo_load_fixdemo_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x823025F8 0x82302600 > "$OUT/followup54_demo_fixdemo_start_wait_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x82302678 0x82302680 > "$OUT/followup54_demo_bg_fade_wait_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x823026E0 0x823026E8 > "$OUT/followup54_demo_main_refs.txt"
+
           # Resolve the vtable that owns GoalEventRunningAction::IsPossibleToExecute.
           $TOOL "$XEX" "$OUT" --refs 0x820339E8 0x820339F0 > "$OUT/goal_event_running_action_vtable_refs.txt"
           $TOOL "$XEX" "$OUT" --ptrrefs 0x820339EC > "$OUT/goal_event_running_action_vtable_ptrrefs.txt"
