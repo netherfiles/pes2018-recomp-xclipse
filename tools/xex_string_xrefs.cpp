@@ -805,7 +805,7 @@ int main(int argc, char** argv)
                 if ((w & 0xFFFF) != (mImm & 0xFFFF) ||
                     std::find(std::begin(dFormOps), std::end(dFormOps), op) == std::end(dFormOps))
                     continue;
-                printf("sub_%s  %s  %08X  %s\\n", hex8(s.start).substr(2).c_str(),
+                printf("sub_%s  %s  %08X  %s\n", hex8(s.start).substr(2).c_str(),
                        hex8(a).c_str(), w, dis(c.mem, a).c_str());
             }
         }
