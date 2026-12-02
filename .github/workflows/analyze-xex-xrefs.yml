@@ -114,6 +114,12 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82609338 > analysis/out/pad_bit_scan_82609338.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82955908 > analysis/out/pad_bit_scan_82955908.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82955F20 > analysis/out/pad_bit_scan_82955F20.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82955908 > analysis/out/pad_bit_scan_82955908.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82955908 > analysis/out/pad_bit_scan_82955908_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x829589A8 > analysis/out/pad_bit_scan_829589A8.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x829589A8 > analysis/out/pad_bit_scan_829589A8_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82956000 > analysis/out/pad_bit_scan_82956000.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82956000 > analysis/out/pad_bit_scan_82956000_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82956000 > analysis/out/pad_bit_scan_82956000.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82959148 > analysis/out/pad_bit_scan_82959148.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8295A260 > analysis/out/pad_bit_scan_8295A260.asm
