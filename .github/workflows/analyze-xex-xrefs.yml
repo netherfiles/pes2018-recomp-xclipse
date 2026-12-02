@@ -425,6 +425,27 @@ jobs:
           $TOOL "$XEX" "$OUT" --imm 14 > "$OUT/followup61_demo_skip_state14_refs.txt"
           $TOOL "$XEX" "$OUT" --imm 267 > "$OUT/followup61_demo_skip_command267_refs.txt"
 
+      - name: Trace state-14 alternate replay commands
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+
+          # Resolve the two packed values emitted only when the owner state is 14.
+          for value in 60416 20 27648 26 3959422996 1811939354; do
+            $TOOL "$XEX" "$OUT" --imm "$value" > "$OUT/followup63_state14_imm_${value}.txt"
+          done
+          $TOOL "$XEX" "$OUT" --refs 0x8207C532 0x8207C536 > "$OUT/followup63_callback_name_refs.txt"
+          for fn in 0x831B49F0 0x82DAB050 0x831B8D98 0x82DAF848 0x82AE1EB8; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup63_state14_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup63_state14_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/followup63_state14_${tag}_ptrrefs.txt"
+          done
+          $TOOL "$XEX" "$OUT" --refs 0xEC000014 0xEC000018 > "$OUT/followup63_command_ec_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x6C00001A 0x6C00001E > "$OUT/followup63_command_6c_refs.txt"
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
