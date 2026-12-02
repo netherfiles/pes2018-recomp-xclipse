@@ -2,7 +2,7 @@ diff --git a/runtime/kernel/keystroke.cpp b/runtime/kernel/keystroke.cpp
 index b820355..0000000 100644
 --- a/runtime/kernel/keystroke.cpp
 +++ b/runtime/kernel/keystroke.cpp
-@@ -87,12 +87,29 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+@@ -87,17 +87,29 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
  {
  #ifdef PES17_ANDROID
 -    const uint32_t userPtr = ctx.r3.u32, out = ctx.r5.u32;
