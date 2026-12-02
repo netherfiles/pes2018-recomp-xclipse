@@ -2136,3 +2136,5 @@ class TouchOverlayView @JvmOverloads constructor(
 
     fun refresh() = invalidate()
 }
+
+// No-op marker: build the isolated career-replay START flag experiment.
