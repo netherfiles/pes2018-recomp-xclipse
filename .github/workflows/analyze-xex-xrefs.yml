@@ -107,8 +107,8 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82FDC9A0 > analysis/out/match_replay_handler_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83A47F40 > analysis/out/goal_demo_scene.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83A47F40 > analysis/out/goal_demo_scene_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82ABC020 > analysis/out/replay_skip_setting_callers.txt
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82C08080 > analysis/out/option_replay_skip_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82ABC020 > analysis/out/controller_setting_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82C08080 > analysis/out/controller_vibration_option_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82AAB2D8 > analysis/out/match_status_accessor.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82AAB2D8 > analysis/out/match_status_accessor_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x827E5274 1100 > analysis/out/match_state_table_accessors.asm
@@ -166,8 +166,8 @@ jobs:
             analysis/out/match_replay_handler_callers.txt
             analysis/out/goal_demo_scene.asm
             analysis/out/goal_demo_scene_callers.txt
-            analysis/out/replay_skip_setting_callers.txt
-            analysis/out/option_replay_skip_callers.txt
+            analysis/out/controller_setting_callers.txt
+            analysis/out/controller_vibration_option_callers.txt
             analysis/out/match_status_accessor.asm
             analysis/out/match_status_accessor_callers.txt
             analysis/out/match_state_table_accessors.asm
