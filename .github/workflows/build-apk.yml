@@ -1,5 +1,5 @@
 # Compila o APK do PES 2018 (recomp) no GitHub Actions.
-# Build automático para atualizações do controle de tela.
+# Build automático para atualizações do controle de tela (inclui patches validados).
 # Salve como: .github/workflows/build-apk.yml
 #
 # Antes da primeira execução, crie no repositório uma Release com a tag
