@@ -81,13 +81,6 @@ class TouchOverlayView @JvmOverloads constructor(
     private var autoRun = false
     var autoRunEnabled: Boolean = true
 
-    var possession: Possession = Possession.ATTACK
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
-
     // D-pad.
     private var dpadPointer = -1
     private val dpadBits = HashMap<String, Int>()
@@ -427,25 +420,11 @@ class TouchOverlayView @JvmOverloads constructor(
                 val x = event.getX(index)
                 val y = event.getY(index)
 
-                if (modeToggleBounds().contains(x, y)) {
-                    triggerHaptic()
-
-                    possession = if (
-                        possession == Possession.DEFENSE
-                    ) {
-                        Possession.ATTACK
-                    } else {
-                        Possession.DEFENSE
-                    }
-
-                    changed = true
-                } else {
-                    changed = press(
-                        event.getPointerId(index),
-                        x,
-                        y,
-                    )
-                }
+                changed = press(
+                    event.getPointerId(index),
+                    x,
+                    y,
+                )
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -1040,87 +1019,6 @@ class TouchOverlayView @JvmOverloads constructor(
             }
         }
 
-        if (!editing) {
-            drawModeToggle(canvas)
-        }
-    }
-
-    private fun modeToggleBounds(): RectF {
-        val buttonWidth = 132f * density
-        val buttonHeight = 42f * density
-        val centerX = width * 0.5f
-        val centerY = 58f * density
-
-        return RectF(
-            centerX - buttonWidth * 0.5f,
-            centerY - buttonHeight * 0.5f,
-            centerX + buttonWidth * 0.5f,
-            centerY + buttonHeight * 0.5f,
-        )
-    }
-
-    private fun drawModeToggle(canvas: Canvas) {
-        val bounds = modeToggleBounds()
-        val defending = possession == Possession.DEFENSE
-
-        val accent = if (defending) {
-            Color.rgb(225, 75, 75)
-        } else {
-            Color.rgb(45, 175, 110)
-        }
-
-        fill.color = Color.argb(218, 15, 20, 28)
-
-        canvas.drawRoundRect(
-            bounds,
-            11f * density,
-            11f * density,
-            fill,
-        )
-
-        stroke.color = Color.argb(
-            245,
-            Color.red(accent),
-            Color.green(accent),
-            Color.blue(accent),
-        )
-
-        stroke.strokeWidth = 1.8f * density
-
-        canvas.drawRoundRect(
-            bounds,
-            11f * density,
-            11f * density,
-            stroke,
-        )
-
-        text.textSize = 12f * density
-        text.color = Color.WHITE
-
-        val current = if (defending) "DEFESA" else "ATAQUE"
-
-        canvas.drawText(
-            current,
-            bounds.centerX(),
-            bounds.centerY() - 2f * density,
-            text,
-        )
-
-        subText.textSize = 7.5f * density
-        subText.color = Color.argb(225, 220, 226, 235)
-
-        val next = if (defending) {
-            "TOQUE PARA ATACAR"
-        } else {
-            "TOQUE PARA DEFENDER"
-        }
-
-        canvas.drawText(
-            next,
-            bounds.centerX(),
-            bounds.centerY() + 12f * density,
-            subText,
-        )
     }
 
     private fun shade(
@@ -1249,101 +1147,49 @@ class TouchOverlayView @JvmOverloads constructor(
         }
 
         if (isFaceButton) {
+            // Soft smoked-glass face: neutral tint, quiet white rim and
+            // a restrained highlight. Input geometry and button timing stay unchanged.
             fill.color = Color.argb(
-                (alpha * fadeFactor * 140).toInt().coerceIn(0, 255),
+                (alpha * fadeFactor * (if (pressed) 112 else 72)).toInt().coerceIn(0, 255),
                 18, 22, 28,
             )
-
             canvas.drawCircle(cx, cy, r, fill)
 
-            stroke.color = Color.argb(
-                (alpha * fadeFactor * 180).toInt().coerceIn(0, 255),
-                48, 56, 70,
-            )
-
-            stroke.strokeWidth = max(1.5f, r * 0.05f)
-
-            canvas.drawCircle(
-                cx,
-                cy,
-                r - stroke.strokeWidth * 0.5f,
-                stroke,
-            )
-
-            val jewelR = r * 0.84f
-            val domeAlpha = if (pressed) 230 else 125
-
             fill.color = Color.argb(
-                (alpha * fadeFactor * domeAlpha).toInt().coerceIn(0, 255),
-                Color.red(coreColor),
-                Color.green(coreColor),
-                Color.blue(coreColor),
+                (alpha * fadeFactor * (if (pressed) 54 else 28)).toInt().coerceIn(0, 255),
+                238, 242, 247,
             )
-
-            canvas.drawCircle(cx, cy, jewelR, fill)
+            canvas.drawCircle(cx, cy, r * 0.88f, fill)
 
             stroke.color = Color.argb(
-                (
-                    alpha * fadeFactor *
-                        (if (pressed) 255 else 180)
-                    ).toInt().coerceIn(0, 255),
-                Color.red(glowColor),
-                Color.green(glowColor),
-                Color.blue(glowColor),
+                (alpha * fadeFactor * (if (pressed) 205 else 132)).toInt().coerceIn(0, 255),
+                235, 240, 246,
             )
-
-            stroke.strokeWidth = max(1.5f, jewelR * 0.08f)
-
-            canvas.drawCircle(
-                cx,
-                cy,
-                jewelR - stroke.strokeWidth * 0.5f,
-                stroke,
-            )
+            stroke.strokeWidth = max(1.3f * density, r * 0.035f)
+            canvas.drawCircle(cx, cy, r - stroke.strokeWidth * 0.5f, stroke)
 
             highlightPaint.color = Color.argb(
-                (alpha * fadeFactor * 150).toInt().coerceIn(0, 255),
+                (alpha * fadeFactor * (if (pressed) 105 else 58)).toInt().coerceIn(0, 255),
                 255, 255, 255,
             )
-
-            highlightPaint.strokeWidth = max(1.5f, jewelR * 0.07f)
-
-            val arcInset = jewelR * 0.22f
-
+            highlightPaint.strokeWidth = max(1.2f * density, r * 0.026f)
             tempRect.set(
-                cx - jewelR + arcInset,
-                cy - jewelR + arcInset * 0.6f,
-                cx + jewelR - arcInset,
-                cy + jewelR - arcInset * 1.4f,
+                cx - r * 0.72f,
+                cy - r * 0.72f,
+                cx + r * 0.72f,
+                cy + r * 0.72f,
             )
-
-            canvas.drawArc(
-                tempRect,
-                -145f,
-                110f,
-                false,
-                highlightPaint,
-            )
+            canvas.drawArc(tempRect, -150f, 105f, false, highlightPaint)
 
             val ink = Color.argb(
-                (alpha * fadeFactor * 255).toInt().coerceIn(0, 255),
+                (alpha * fadeFactor * 248).toInt().coerceIn(0, 255),
                 255, 255, 255,
             )
-
             val shadow = Color.argb(
-                (alpha * fadeFactor * 140).toInt().coerceIn(0, 255),
+                (alpha * fadeFactor * 150).toInt().coerceIn(0, 255),
                 0, 0, 0,
             )
-
-            drawActionLabel(
-                canvas,
-                element,
-                cx,
-                cy,
-                jewelR,
-                ink,
-                shadow,
-            )
+            drawActionLabel(canvas, element, cx, cy, r * 0.88f, ink, shadow)
         } else if (isRT || isLT) {
             val fillA = (
                 alpha * fadeFactor *
@@ -1625,80 +1471,48 @@ class TouchOverlayView @JvmOverloads constructor(
         shadow: Int,
     ) {
         val actions = ButtonActions.face(element.id)
+        val main = actions?.main?.name ?: element.label
+        val secondary = actions?.secondary?.name.orEmpty()
 
-        val attack = actions?.attack?.name ?: element.label
-        val defense = actions?.defense?.name
-
-        val dim = possession == Possession.DEFENSE &&
-            defense == null
-
-        val main = if (
-            possession == Possession.DEFENSE &&
-            defense != null
-        ) {
-            defense
+        // Keep both labels inside the circular face. Long secondary actions
+        // wrap to two compact lines instead of crossing the rim.
+        val mainLines = fitLines(main, r * 1.48f, r * 0.38f, 2, text)
+        val secondaryLines = if (secondary.isNotEmpty()) {
+            fitLines(secondary, r * 1.48f, r * 0.235f, 2, subText)
         } else {
-            attack
+            emptyList()
         }
 
-        val small = if (possession == Possession.UNKNOWN) {
-            defense
-        } else {
-            null
-        }
-
-        val color = if (dim) {
-            Color.argb(
-                (Color.alpha(ink) * 0.45f).toInt(),
-                255, 255, 255,
-            )
-        } else {
-            ink
-        }
-
-        val lines = fitLines(
-            main,
-            r * 1.7f,
-            r * (if (small != null) 0.40f else 0.46f),
-            3,
-        )
-
-        val lineHeight = text.textSize * 1.08f
-        val shift = if (small != null) -r * 0.14f else 0f
-
-        val firstBaseline = cy + shift -
-            lineHeight * (lines.size - 1) / 2f -
+        val mainHeight = text.textSize * 1.04f
+        val mainCentreY = if (secondaryLines.isEmpty()) cy else cy - r * 0.22f
+        val mainBaseline = mainCentreY -
+            mainHeight * (mainLines.size - 1) / 2f -
             (text.descent() + text.ascent()) * 0.5f
 
-        for ((index, line) in lines.withIndex()) {
-            val y = firstBaseline + index * lineHeight
-
+        for ((index, line) in mainLines.withIndex()) {
+            val y = mainBaseline + index * mainHeight
             text.color = shadow
-            canvas.drawText(
-                line,
-                cx,
-                y + 1.2f * density,
-                text,
-            )
-
-            text.color = color
+            canvas.drawText(line, cx, y + 1.1f * density, text)
+            text.color = ink
             canvas.drawText(line, cx, y, text)
         }
 
-        if (small != null) {
-            subText.textSize = r * 0.27f
+        if (secondaryLines.isNotEmpty()) {
+            val subHeight = subText.textSize * 1.08f
+            val subCentreY = cy + r * 0.38f
+            val subBaseline = subCentreY -
+                subHeight * (secondaryLines.size - 1) / 2f -
+                (subText.descent() + subText.ascent()) * 0.5f
 
             subText.color = Color.argb(
-                (Color.alpha(ink) * 0.75f).toInt(),
-                255, 255, 255,
+                (Color.alpha(ink) * 0.76f).toInt(),
+                238, 242, 247,
             )
 
-            canvas.drawText(
-                small,
-                cx,
-                cy + r * 0.58f,
-                subText,
-            )
+            for ((index, line) in secondaryLines.withIndex()) {
+                val y = subBaseline + index * subHeight
+                canvas.drawText(line, cx, y, subText)
+            }
         }
     }
 
@@ -1707,22 +1521,18 @@ class TouchOverlayView @JvmOverloads constructor(
         maxWidth: Float,
         startSize: Float,
         maxLines: Int,
+        paint: Paint = text,
     ): List<String> {
         var size = startSize
-        val smallest = 8f * density
+        val smallest = 7f * density
 
         while (true) {
-            text.textSize = size
-
-            val lines = wrapWords(label, maxWidth)
-
+            paint.textSize = size
+            val lines = wrapWords(label, maxWidth, paint)
             val fits = lines.size <= maxLines &&
-                lines.all {
-                    text.measureText(it) <= maxWidth
-                }
+                lines.all { paint.measureText(it) <= maxWidth }
 
             if (fits || size <= smallest) return lines
-
             size *= 0.9f
         }
     }
@@ -1730,21 +1540,14 @@ class TouchOverlayView @JvmOverloads constructor(
     private fun wrapWords(
         label: String,
         maxWidth: Float,
+        paint: Paint = text,
     ): List<String> {
         val lines = ArrayList<String>()
         var current = ""
 
         for (word in label.split(' ')) {
-            val trial = if (current.isEmpty()) {
-                word
-            } else {
-                "$current $word"
-            }
-
-            if (
-                current.isNotEmpty() &&
-                text.measureText(trial) > maxWidth
-            ) {
+            val trial = if (current.isEmpty()) word else "$current $word"
+            if (current.isNotEmpty() && paint.measureText(trial) > maxWidth) {
                 lines.add(current)
                 current = word
             } else {
@@ -1752,10 +1555,7 @@ class TouchOverlayView @JvmOverloads constructor(
             }
         }
 
-        if (current.isNotEmpty()) {
-            lines.add(current)
-        }
-
+        if (current.isNotEmpty()) lines.add(current)
         return lines
     }
 
