@@ -116,6 +116,26 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 534 > analysis/out/imm_pad_command_demo_skip_534.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 113 > analysis/out/imm_pad_id_start_113.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 605 > analysis/out/imm_pad_id_start_605.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82578748 > analysis/out/pad_command_candidate_82578748.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82578748 > analysis/out/pad_command_candidate_82578748_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82578A18 > analysis/out/pad_command_candidate_82578A18.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82578A18 > analysis/out/pad_command_candidate_82578A18_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83600820 > analysis/out/pad_command_candidate_83600820.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83600820 > analysis/out/pad_command_candidate_83600820_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x838E64F0 > analysis/out/pad_command_candidate_838E64F0.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x838E64F0 > analysis/out/pad_command_candidate_838E64F0_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x833334E0 > analysis/out/pad_command_candidate_833334E0.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x833334E0 > analysis/out/pad_command_candidate_833334E0_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83333A80 > analysis/out/pad_command_candidate_83333A80.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83333A80 > analysis/out/pad_command_candidate_83333A80_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83338A48 > analysis/out/pad_command_candidate_83338A48.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83338A48 > analysis/out/pad_command_candidate_83338A48_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83339290 > analysis/out/pad_command_candidate_83339290.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83339290 > analysis/out/pad_command_candidate_83339290_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83352758 > analysis/out/pad_command_candidate_83352758.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83352758 > analysis/out/pad_command_candidate_83352758_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83352C90 > analysis/out/pad_command_candidate_83352C90.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83352C90 > analysis/out/pad_command_candidate_83352C90_callers.txt
 
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
@@ -149,5 +169,25 @@ jobs:
             analysis/out/imm_pad_command_demo_skip_534.txt
             analysis/out/imm_pad_id_start_113.txt
             analysis/out/imm_pad_id_start_605.txt
+            analysis/out/pad_command_candidate_82578748.asm
+            analysis/out/pad_command_candidate_82578748_callers.txt
+            analysis/out/pad_command_candidate_82578A18.asm
+            analysis/out/pad_command_candidate_82578A18_callers.txt
+            analysis/out/pad_command_candidate_83600820.asm
+            analysis/out/pad_command_candidate_83600820_callers.txt
+            analysis/out/pad_command_candidate_838E64F0.asm
+            analysis/out/pad_command_candidate_838E64F0_callers.txt
+            analysis/out/pad_command_candidate_833334E0.asm
+            analysis/out/pad_command_candidate_833334E0_callers.txt
+            analysis/out/pad_command_candidate_83333A80.asm
+            analysis/out/pad_command_candidate_83333A80_callers.txt
+            analysis/out/pad_command_candidate_83338A48.asm
+            analysis/out/pad_command_candidate_83338A48_callers.txt
+            analysis/out/pad_command_candidate_83339290.asm
+            analysis/out/pad_command_candidate_83339290_callers.txt
+            analysis/out/pad_command_candidate_83352758.asm
+            analysis/out/pad_command_candidate_83352758_callers.txt
+            analysis/out/pad_command_candidate_83352C90.asm
+            analysis/out/pad_command_candidate_83352C90_callers.txt
           if-no-files-found: error
           retention-days: 14
