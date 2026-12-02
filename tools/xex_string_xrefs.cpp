@@ -822,19 +822,23 @@ int main(int argc, char** argv)
         for (uint32_t i = 0; i < mCount; ++i)
         {
             const uint32_t entry = mA + i * mStride;
-            uint32_t first = 0, second = 0;
-            if (!c.mem.r32(entry, first))
+            printf("[%03u] %s", i, hex8(entry).c_str());
+            bool mapped = false;
+            for (uint32_t off = 0; off + 4 <= mStride; off += 4)
             {
-                printf("%s  <unmapped>\n", hex8(entry).c_str());
-                continue;
+                uint32_t value = 0;
+                if (!c.mem.r32(entry + off, value))
+                    continue;
+                mapped = true;
+                printf("  w%u=%s", off / 4, hex8(value).c_str());
+                std::string name;
+                if (c.mem.cstr(value, name, 2))
+                    printf("(\"%s\")", name.c_str());
+                if (value >= c.text->base && value < c.text->base + c.text->size)
+                    printf("[code]");
             }
-            std::string name;
-            const bool hasName = c.mem.cstr(first, name, 2);
-            printf("[%03u] %s  first=%s", i, hex8(entry).c_str(), hex8(first).c_str());
-            if (hasName)
-                printf("  name=\"%s\"", name.c_str());
-            if (mStride >= 8 && c.mem.r32(entry + 4, second))
-                printf("  second=%s (%u)", hex8(second).c_str(), second);
+            if (!mapped)
+                printf("  <unmapped>");
             printf("\n");
         }
         return 0;
