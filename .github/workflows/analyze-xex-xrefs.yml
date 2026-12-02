@@ -402,6 +402,29 @@ jobs:
           $TOOL "$XEX" "$OUT" --refs 0x823123C0 0x823123D8 > "$OUT/followup60_goal_demo_metadata_refs.txt"
           $TOOL "$XEX" "$OUT" --refs 0x820339C0 0x82033A20 > "$OUT/followup60_goal_action_vtable_refs.txt"
 
+      - name: Resolve DEMO_SKIP callback ownership
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+
+          # 0x82AE1EB8 emits PAD_COMMAND_KIND_DEMO_SKIP (267). Resolve its
+          # vtable slot, neighboring virtual methods, and the event path.
+          $TOOL "$XEX" "$OUT" --table 0x8207C700 4 32 > "$OUT/followup61_demo_skip_vtable.txt"
+          $TOOL "$XEX" "$OUT" --ptrrefs 0x8207C700 > "$OUT/followup61_demo_skip_vtable_ptrrefs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x8207C700 0x8207C780 > "$OUT/followup61_demo_skip_vtable_refs.txt"
+          $TOOL "$XEX" "$OUT" --ptrrefs 0x82AE1EB8 > "$OUT/followup61_demo_skip_callback_ptrrefs.txt"
+          for fn in 0x82AE1EB8 0x82DAF848 0x82DAB050 0x831B8D98; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup61_demo_skip_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup61_demo_skip_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/followup61_demo_skip_${tag}_ptrrefs.txt"
+          done
+          $TOOL "$XEX" "$OUT" --refs 0x8207C532 0x8207C536 > "$OUT/followup61_demo_skip_registry_name_refs.txt"
+          $TOOL "$XEX" "$OUT" --imm 14 > "$OUT/followup61_demo_skip_state14_refs.txt"
+          $TOOL "$XEX" "$OUT" --imm 267 > "$OUT/followup61_demo_skip_command267_refs.txt"
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
