@@ -460,6 +460,14 @@ jobs:
             analysis/out/followup59_*_callers.txt
             analysis/out/followup59_*_ptrrefs.txt
             analysis/out/followup59_*.txt
+            analysis/out/followup60_*.asm
+            analysis/out/followup60_*_callers.txt
+            analysis/out/followup60_*_ptrrefs.txt
+            analysis/out/followup60_*.txt
+            analysis/out/followup61_*.asm
+            analysis/out/followup61_*_callers.txt
+            analysis/out/followup61_*_ptrrefs.txt
+            analysis/out/followup61_*.txt
             analysis/out/replay_input_path_*_callers.txt
             analysis/out/replay_input_path_*_ptrrefs.txt
             analysis/out/replay_skip_string_refs.txt
