@@ -1,0 +1,55 @@
+name: Trace career replay START callback paths
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pes2018]
+    paths:
+      - '.github/workflows/trace-career-replay-callbacks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pes2018
+          lfs: false
+      - name: Extract XEX and build analyzer
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full clang cmake ninja-build
+          7z t default.7z.001
+          mkdir -p analysis/input analysis/out
+          7z x default.7z.001 -oanalysis/input -y
+          XEX="$(find analysis/input -type f -iname default.xex -print -quit)"
+          test -n "$XEX"
+          cp "$XEX" analysis/default.xex
+          CC=clang CXX=clang++ cmake -S tools/xex_string_xrefs_build -B build-xrefs -G Ninja
+          cmake --build build-xrefs --parallel 2
+      - name: Dump callback dispatcher and career replay handlers
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+          for fn in 0x8285D890 0x828801B0 0x8287F7C0 0x8287A2B8 0x8287A5F8 0x8287A8F0 0x82875960 0x82876050 0x8287D8B0; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/callback_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/callback_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/callback_${tag}_ptrrefs.txt"
+          done
+          for imm in 5 8 9 108 109 110 115; do
+            $TOOL "$XEX" "$OUT" --imm "$imm" > "$OUT/callback_imm_${imm}.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pes2018-career-replay-callback-trace
+          path: analysis/out/callback_*
+          if-no-files-found: error
+          retention-days: 14
