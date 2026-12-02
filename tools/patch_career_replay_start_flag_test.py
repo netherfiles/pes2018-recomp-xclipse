@@ -12,7 +12,7 @@ import sys
 
 TARGETS = ("8287A8F0", "82876050")
 READ = re.compile(
-    r"PPC_LOAD_U8\\s*\\(\\s*ctx\\.r3\\.u32\\s*\\+\\s*(?:0x0*105|261)\\s*\\)",
+    r"PPC_LOAD_U8\s*\(\s*ctx\.r3\.u32\s*\+\s*(?:0x0*105|261)\s*\)",
     re.IGNORECASE,
 )
 
