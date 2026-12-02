@@ -1,13 +1,46 @@
 #!/usr/bin/env python3
-"""Prioritize PAD_ID_START in the type-8 career replay callback state."""
+"""Prioritize PAD_ID_START before replay callbacks can consume it in career handlers."""
 from pathlib import Path
 import glob
 import sys
 
-MARKER = "PPC_FUNC_IMPL(__imp__sub_828801B0) {"
-CALL = "sub_8285D890(ctx, base);"
-PATCH_TAG = "CAREER_REPLAY_START_TYPE8_STATE5_PATCH"
-INJECTION = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH: test START before the state-5 callback can consume the input.
+def load_function(address):
+    marker = f"PPC_FUNC_IMPL(__imp__sub_{address}) {{"
+    for name in sorted(glob.glob("ppc/ppc_recomp.*.cpp")):
+        path = Path(name)
+        text = path.read_text(encoding="utf-8")
+        start = text.find(marker)
+        if start < 0:
+            continue
+        end = text.find("PPC_FUNC_IMPL(", start + len(marker))
+        if end < 0:
+            end = len(text)
+        return path, text, start, end, text[start:end]
+    sys.exit(f"career replay patch: function sub_{address} not found")
+
+def patch_call(address, call_index, expected_calls, tag, injection):
+    path, text, start, end, block = load_function(address)
+    if tag in block:
+        return path, text, True
+    call = "sub_8285D890(ctx, base);"
+    count = block.count(call)
+    if count != expected_calls:
+        sys.exit(f"career replay patch: sub_{address} expected {expected_calls} callback dispatches, found {count}")
+    if address == "828801B0" and "loc_828802A4:" not in block:
+        sys.exit("career replay patch: type-8 handled-return label missing")
+    if address == "8287F7C0" and "loc_8287F994:" not in block:
+        sys.exit("career replay patch: type-9 handled-return label missing")
+    pieces = block.split(call)
+    block = pieces[0]
+    for i in range(expected_calls):
+        block += (injection[i] if i == call_index else "")
+        block += call
+        block += pieces[i + 1] if i + 1 < len(pieces) else ""
+    text = text[:start] + block + text[end:]
+    path.write_text(text, encoding="utf-8")
+    return path, text, False
+
+type8 = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH: prioritize START over the state-5 replay callback.
 \tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
 \t\tctx.lr = 0x828805A8;
 \t\tctx.r3.u32 = ctx.r31.u32;
@@ -22,43 +55,40 @@ INJECTION = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH: test START before 
 \t}
 """
 
-files = sorted(glob.glob("ppc/ppc_recomp.*.cpp"))
-if not files:
-    sys.exit("career replay patch: no generated ppc_recomp.*.cpp files found")
+type9_first = """\n\t// CAREER_REPLAY_START_TYPE9_STATE5_PATCH_A: prioritize START over the state-5 replay callback.
+\tif (PPC_LOAD_U32(ctx.r29.u32 + 28) == 5) {
+\t\tctx.lr = 0x8287F8CC;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r29.u32;
+\t\tsub_8287A8F0(ctx, base);
+\t\tif (ctx.r3.u32 != 0) goto loc_8287F994;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r29.u32;
+\t\tctx.r5.u32 = 0x8287A2B8;
+\t\tctx.r6.u32 = 0x8287A8F0;
+\t\tctx.r7.u32 = 0x8287A5F8;
+\t}
+"""
 
-matches = []
-for name in files:
-    path = Path(name)
-    text = path.read_text(encoding="utf-8")
-    start = text.find(MARKER)
-    if start < 0:
-        continue
-    end = text.find("PPC_FUNC_IMPL(", start + len(MARKER))
-    if end < 0:
-        end = len(text)
-    block = text[start:end]
-    if PATCH_TAG in block:
-        matches.append((path, text, True))
-        continue
-    if block.count(CALL) != 1:
-        sys.exit(f"career replay patch: expected exactly one {CALL!r} in {name}, found {block.count(CALL)}")
-    if "loc_828802A4:" not in block:
-        sys.exit(f"career replay patch: handled-return label missing in {name}")
-    matches.append((path, text, False))
+type9_second = """\n\t// CAREER_REPLAY_START_TYPE9_STATE5_PATCH_B: prioritize START over the state-5 replay callback.
+\tif (PPC_LOAD_U32(ctx.r29.u32 + 28) == 5) {
+\t\tctx.lr = 0x8288017C;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r29.u32;
+\t\tsub_82876050(ctx, base);
+\t\tif (ctx.r3.u32 != 0) goto loc_8287F994;
+\t\tctx.r3.u32 = ctx.r31.u32;
+\t\tctx.r4.u32 = ctx.r29.u32;
+\t\tctx.r5.u32 = 0x82875960;
+\t\tctx.r6.u32 = 0x82876050;
+\t\tctx.r7.u32 = 0x8287D8B0;
+\t}
+"""
 
-if len(matches) != 1:
-    sys.exit(f"career replay patch: expected exactly one type-8 handler, found {len(matches)}")
-
-path, text, already = matches[0]
-if already:
-    print(f"career replay patch: already applied in {path}")
-else:
-    start = text.find(MARKER)
-    end = text.find("PPC_FUNC_IMPL(", start + len(MARKER))
-    if end < 0:
-        end = len(text)
-    block = text[start:end]
-    block = block.replace(CALL, INJECTION + "\n\t" + CALL, 1)
-    text = text[:start] + block + text[end:]
-    path.write_text(text, encoding="utf-8")
-    print(f"career replay patch: prioritized type-8 state-5 START callback in {path}")
+# Type 8 has one callback dispatcher; type 9 has two distinct callback tables.
+for address, expected, injections in (
+    ("828801B0", 1, [type8]),
+    ("8287F7C0", 2, [type9_first, type9_second]),
+):
+    path, _, already = patch_call(address, 0, expected, "CAREER_REPLAY_START_TYPE", injections)
+    print(f"career replay patch: {'already present' if already else 'patched'} sub_{address} in {path}")
