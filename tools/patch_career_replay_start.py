@@ -27,9 +27,9 @@ for name in files:
     start = text.find(MARKER)
     if start < 0:
         continue
-    end = text.find("PPC_WEAK_FUNC(sub_828801B0)", start)
+    end = text.find("PPC_FUNC_IMPL(", start + len(MARKER))
     if end < 0:
-        sys.exit(f"career replay patch: wrapper boundary missing in {name}")
+        end = len(text)
     block = text[start:end]
     if PATCH_TAG in block:
         matches.append((path, text, True))
@@ -48,7 +48,9 @@ if already:
     print(f"career replay patch: already applied in {path}")
 else:
     start = text.find(MARKER)
-    end = text.find("PPC_WEAK_FUNC(sub_828801B0)", start)
+    end = text.find("PPC_FUNC_IMPL(", start + len(MARKER))
+    if end < 0:
+        end = len(text)
     block = text[start:end]
     block = block.replace(CALL, CALL + INJECTION, 1)
     text = text[:start] + block + text[end:]
