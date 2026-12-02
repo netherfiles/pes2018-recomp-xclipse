@@ -86,21 +86,6 @@ type8_second = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH_B: prioritize ST
 \t}
 """
 
-type8_second = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH_B: prioritize START before the state-5 replay callback.
-\tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
-\t\tctx.lr = 0x828805A8;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r30.u32;
-\t\tsub_8287A8F0(ctx, base);
-\t\tif (ctx.r3.u32 != 0) goto loc_828802A4;
-\t\tctx.r3.u32 = ctx.r31.u32;
-\t\tctx.r4.u32 = ctx.r30.u32;
-\t\tctx.r5.u32 = 0x8287A2B8;
-\t\tctx.r6.u32 = 0x8287A8F0;
-\t\tctx.r7.u32 = 0x8287A5F8;
-\t}
-"""
-
 type9_first = """\n\t// CAREER_REPLAY_START_TYPE9_STATE5_PATCH_A: prioritize START over the state-5 replay callback.
 \tif (PPC_LOAD_U32(ctx.r29.u32 + 28) == 5) {
 \t\tctx.lr = 0x8287F8CC;
