@@ -925,6 +925,7 @@ int main(int argc, char** argv)
         {"CheckDemoActionMoment", true, 0x8221705C},
         {"CheckPlayingHighlight", true, 0x82217074},
         {"CheckReplayPlayback", true, 0x8221708C},
+        {"CheckPadInput", true, 0x82215EA0},
         {"REPLAY_END", true, 0x82213A98},
         {"match_replay_finish", true, 0x821BF858},
         {"match_replay", true, 0x821BFCEC},
