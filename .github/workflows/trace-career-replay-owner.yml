@@ -1,0 +1,54 @@
+name: Trace career replay object ownership
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pes2018]
+    paths:
+      - '.github/workflows/trace-career-replay-owner.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pes2018
+          lfs: false
+      - name: Extract XEX and build analyzer
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full clang cmake ninja-build
+          7z t default.7z.001
+          mkdir -p analysis/input analysis/out
+          7z x default.7z.001 -oanalysis/input -y
+          XEX="$(find analysis/input -type f -iname default.xex -print -quit)"
+          test -n "$XEX"
+          cp "$XEX" analysis/default.xex
+          CC=clang CXX=clang++ cmake -S tools/xex_string_xrefs_build -B build-xrefs -G Ninja
+          cmake --build build-xrefs --parallel 2
+      - name: Trace suspected career object lifecycle
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+          for fn in 0x8295F720 0x82988608 0x8295F7A0 0x828105A8 0x828100A0 0x828066D0 0x82880978 0x82880E48 0x82882628 0x8287AB88 0x8287AC80 0x82876050 0x82802880 0x828047F8 0x82805678 0x82805E00 0x82806010 0x82806250 0x82806C90 0x82807400 0x8280DCD0 0x8280FB90 0x82813398 0x82814CA8 0x82818708 0x82818880; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/life_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/life_${tag}_callers.txt"
+          done
+          for imm in 18 72 113 118; do
+            $TOOL "$XEX" "$OUT" --imm "$imm" > "$OUT/life_imm_${imm}.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pes2018-career-replay-object-lifecycle
+          path: analysis/out/*
+          if-no-files-found: error
+          retention-days: 14
