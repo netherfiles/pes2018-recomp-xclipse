@@ -95,10 +95,14 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82C08080 > analysis/out/option_replay_skip_factory.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8316C148 > analysis/out/check_replay_playback.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8316C148 > analysis/out/check_replay_playback_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82AABD78 > analysis/out/replay_state_helper.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82AABD78 > analysis/out/replay_state_helper_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82FDBDF8 > analysis/out/process_match_replay_factory.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82FDBE10 > analysis/out/match_replay_finish.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82FDC9A0 > analysis/out/match_replay_handler.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82FDC9A0 > analysis/out/match_replay_handler_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83A47F40 > analysis/out/goal_demo_scene.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83A47F40 > analysis/out/goal_demo_scene_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82ABC020 > analysis/out/replay_skip_setting_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82C08080 > analysis/out/option_replay_skip_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82AAB2D8 > analysis/out/match_status_accessor.asm
@@ -116,10 +120,14 @@ jobs:
             analysis/out/option_replay_skip_factory.asm
             analysis/out/check_replay_playback.asm
             analysis/out/check_replay_playback_callers.txt
+            analysis/out/replay_state_helper.asm
+            analysis/out/replay_state_helper_callers.txt
             analysis/out/process_match_replay_factory.asm
             analysis/out/match_replay_finish.asm
             analysis/out/match_replay_handler.asm
+            analysis/out/match_replay_handler_callers.txt
             analysis/out/goal_demo_scene.asm
+            analysis/out/goal_demo_scene_callers.txt
             analysis/out/replay_skip_setting_callers.txt
             analysis/out/option_replay_skip_callers.txt
             analysis/out/match_status_accessor.asm
