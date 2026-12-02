@@ -94,6 +94,8 @@ done
 # at the copy that gets built, and a shape it cannot find fails the build instead
 # of shipping the crash again.
 python3 tools/fix_heaplinks.py ppc
+# Restore the missing guarded START path for career replay objects of type 8.
+python3 tools/patch_career_replay_start.py
 echo "$PROFILE" > ppc/PROFILE
 
 echo "==> 7. declarations + kernel import stubs"
