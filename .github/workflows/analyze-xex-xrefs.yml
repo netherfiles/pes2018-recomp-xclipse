@@ -108,6 +108,16 @@ jobs:
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82A92210 > analysis/out/check_pad_input_helper_82A92210_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82A92290 > analysis/out/check_pad_input_helper_82A92290.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82A92290 > analysis/out/check_pad_input_helper_82A92290_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8317AEB8 > analysis/out/check_pad_input_wrapper_8317AEB8.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8317AEB8 > analysis/out/check_pad_input_wrapper_8317AEB8_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82606800 > analysis/out/pad_bit_scan_82606800.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82609338 > analysis/out/pad_bit_scan_82609338.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82955908 > analysis/out/pad_bit_scan_82955908.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82955F20 > analysis/out/pad_bit_scan_82955F20.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82956000 > analysis/out/pad_bit_scan_82956000.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82959148 > analysis/out/pad_bit_scan_82959148.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8295A260 > analysis/out/pad_bit_scan_8295A260.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8295A2D8 > analysis/out/pad_bit_scan_8295A2D8.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8316C148 > analysis/out/check_replay_playback.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8316C148 > analysis/out/check_replay_playback_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82AABD78 > analysis/out/replay_state_helper.asm
@@ -179,6 +189,16 @@ jobs:
             analysis/out/check_pad_input_helper_82A92210_callers.txt
             analysis/out/check_pad_input_helper_82A92290.asm
             analysis/out/check_pad_input_helper_82A92290_callers.txt
+            analysis/out/check_pad_input_wrapper_8317AEB8.asm
+            analysis/out/check_pad_input_wrapper_8317AEB8_callers.txt
+            analysis/out/pad_bit_scan_82606800.asm
+            analysis/out/pad_bit_scan_82609338.asm
+            analysis/out/pad_bit_scan_82955908.asm
+            analysis/out/pad_bit_scan_82955F20.asm
+            analysis/out/pad_bit_scan_82956000.asm
+            analysis/out/pad_bit_scan_82959148.asm
+            analysis/out/pad_bit_scan_8295A260.asm
+            analysis/out/pad_bit_scan_8295A2D8.asm
             analysis/out/check_replay_playback.asm
             analysis/out/check_replay_playback_callers.txt
             analysis/out/replay_state_helper.asm
