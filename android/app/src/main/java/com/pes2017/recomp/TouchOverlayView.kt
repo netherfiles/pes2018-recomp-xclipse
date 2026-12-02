@@ -1,6 +1,4 @@
-// Rebuild marker: career replay START patch script boundary detection fixed.
-// Career replay START compatibility is patched during the native recompilation step.
-// APK version code 24 keeps this fix installable as an update.
+// Rebuild marker: prioritize the type-8 state-5 START callback before replay input consumption.
 package com.pes2017.recomp
 
 import android.annotation.SuppressLint
