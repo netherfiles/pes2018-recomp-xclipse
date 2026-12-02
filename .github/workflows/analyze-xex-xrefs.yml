@@ -91,8 +91,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82ABC020 > analysis/out/replay_skip_setting_factory.asm
-          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82C08080 > analysis/out/option_replay_skip_factory.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82ABC020 > analysis/out/controller_setting_factory.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82C08080 > analysis/out/controller_vibration_option_factory.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x83630298 > analysis/out/replay_skip_setting_factory.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x83630298 > analysis/out/replay_skip_setting_factory_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82B9D970 > analysis/out/option_replay_skip_factory.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82B9D970 > analysis/out/option_replay_skip_factory_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8316C148 > analysis/out/check_replay_playback.asm
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8316C148 > analysis/out/check_replay_playback_callers.txt
           ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82AABD78 > analysis/out/replay_state_helper.asm
@@ -146,8 +150,12 @@ jobs:
           path: |
             analysis/out/xrefs_possession.txt
             analysis/out/xrefs_possession.json
+            analysis/out/controller_setting_factory.asm
             analysis/out/replay_skip_setting_factory.asm
+            analysis/out/replay_skip_setting_factory_callers.txt
+            analysis/out/controller_vibration_option_factory.asm
             analysis/out/option_replay_skip_factory.asm
+            analysis/out/option_replay_skip_factory_callers.txt
             analysis/out/check_replay_playback.asm
             analysis/out/check_replay_playback_callers.txt
             analysis/out/replay_state_helper.asm
