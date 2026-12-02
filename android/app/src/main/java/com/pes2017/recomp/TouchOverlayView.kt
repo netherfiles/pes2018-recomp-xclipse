@@ -1,4 +1,4 @@
-// Rebuild marker: include both type-8 dispatch sites and both type-9 career callback paths.
+// Rebuild marker: reorder only state-5 callbacks so PAD_ID_START runs before replay consumption.
 package com.pes2017.recomp
 
 import android.annotation.SuppressLint
