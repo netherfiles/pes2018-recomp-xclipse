@@ -231,6 +231,14 @@ jobs:
             ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers "$fn" > "analysis/out/trace_${name}_callers.txt"
           done
 
+      - name: Inspect shared event predicate
+        run: |
+          set -euo pipefail
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82873418 > analysis/out/event_predicate_82873418.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82873418 > analysis/out/event_predicate_82873418_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x8287A058 > analysis/out/event_predicate_helper_8287A058.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x8287A058 > analysis/out/event_predicate_helper_8287A058_callers.txt
+
       - name: Scan XEX pointer references for input virtual methods
         run: |
           set -euo pipefail
@@ -249,6 +257,8 @@ jobs:
           path: |
             analysis/out/xrefs_possession.txt
             analysis/out/trace_*.asm
+            analysis/out/event_predicate_*.asm
+            analysis/out/event_predicate_*_callers.txt
             analysis/out/pointer_refs_*.txt
             analysis/out/imm_global_offset_*.txt
             analysis/out/match_event_table_16x44.txt
