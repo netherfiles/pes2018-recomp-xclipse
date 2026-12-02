@@ -87,6 +87,15 @@ jobs:
           test -s analysis/out/xrefs_possession.txt
           test -s analysis/out/xrefs_possession.json
 
+      - name: Dump replay-related factory functions
+        run: |
+          set -euo pipefail
+
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82ABC020 > analysis/out/replay_skip_setting_factory.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --dump 0x82C08080 > analysis/out/option_replay_skip_factory.asm
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82ABC020 > analysis/out/replay_skip_setting_callers.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers 0x82C08080 > analysis/out/option_replay_skip_callers.txt
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
@@ -94,5 +103,9 @@ jobs:
           path: |
             analysis/out/xrefs_possession.txt
             analysis/out/xrefs_possession.json
+            analysis/out/replay_skip_setting_factory.asm
+            analysis/out/option_replay_skip_factory.asm
+            analysis/out/replay_skip_setting_callers.txt
+            analysis/out/option_replay_skip_callers.txt
           if-no-files-found: error
           retention-days: 14
