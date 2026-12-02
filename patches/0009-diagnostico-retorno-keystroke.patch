@@ -1,0 +1,70 @@
+diff --git a/runtime/kernel/keystroke.cpp b/runtime/kernel/keystroke.cpp
+index b820355..0000000 100644
+--- a/runtime/kernel/keystroke.cpp
++++ b/runtime/kernel/keystroke.cpp
+@@ -87,12 +87,29 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+ {
+ #ifdef PES17_ANDROID
+-    const uint32_t userPtr = ctx.r3.u32, out = ctx.r5.u32;
++    const uint32_t userArg = ctx.r3.u32;
++    const uint32_t userPtr = userArg, out = ctx.r5.u32;
++    const uint32_t queryFlags = ctx.r4.u32;
++    const uint32_t caller = uint32_t(ctx.lr);
+     const uint32_t requested = userPtr ? uint32_t(*GuestPtr<be32>(userPtr)) : 0xFF;
+-    if (!out) { ctx.r3.u64 = X_ERROR_EMPTY; return; }
++    static std::atomic<uint32_t> traceCount{0};
++    auto trace = [&](const char* result, uint32_t user, uint16_t vk, uint16_t eventFlags) {
++        if (traceCount.fetch_add(1, std::memory_order_relaxed) < 1200)
++            LOGI("input: KEYTRACE %s caller=%08X r3=%08X userPtr=%08X requested=%02X r4=%08X user=%u vk=%04X eventFlags=%04X",
++                 result, caller, userArg, userPtr, requested, queryFlags, user, vk, eventFlags);
++    };
++    if (!out) { trace("NO_OUT", requested, 0, 0); ctx.r3.u64 = X_ERROR_EMPTY; return; }
+     const bool any = requested == 0xFF;
+     std::lock_guard held(g_lock);
+     const auto now = std::chrono::steady_clock::now();
++    bool startHeldAny = false;
+     for (uint32_t user = any ? 0 : requested; user < (any ? 4u : requested + 1); user++)
+     {
+         android::input::Pad pad;
+         if (!android::input::Poll(user, pad))
+         {
+-            if (!any) { ctx.r3.u64 = X_ERROR_DEVICE_NOT_CONNECTED; return; }
++            if (!any) { trace("NOT_CONNECTED", user, 0, 0); ctx.r3.u64 = X_ERROR_DEVICE_NOT_CONNECTED; return; }
+             continue;
+         }
++        const bool startHeld = (pad.buttons & 0x0010) != 0;
++        startHeldAny = startHeldAny || startHeld;
+         const uint64_t now_keys = uint64_t(pad.buttons)
+@@ -113,8 +130,10 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+             else if (!keys.waiting && now - keys.since >= kRepeatRate)
+             {
+                 keys.since = now;
++                if (kVk[keys.repeating] == 0x5814 || startHeld)
++                    trace("SUCCESS_REPEAT", user, kVk[keys.repeating], kKeyDown | kKeyRepeat);
+                 Fill(out, kVk[keys.repeating], kKeyDown | kKeyRepeat, user);
+                 ctx.r3.u64 = X_ERROR_SUCCESS;
+                 return;
+@@ -131,6 +150,8 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+                     keys.last &= ~mask;
+                     if (keys.repeating == bit) keys.repeating = -1;
++                    if (kVk[bit] == 0x5814 || startHeld)
++                        trace("SUCCESS_KEYUP", user, kVk[bit], kKeyUp);
+                     Fill(out, kVk[bit], kKeyUp, user);
+                     ctx.r3.u64 = X_ERROR_SUCCESS;
+                     return;
+@@ -140,6 +161,8 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+                 if (pass == 1 && pressed)
+                 {
+                     keys.last |= mask;
+                     keys.repeating = bit; keys.waiting = true; keys.since = now;
++                    if (kVk[bit] == 0x5814 || startHeld)
++                        trace("SUCCESS_KEYDOWN", user, kVk[bit], kKeyDown);
+                     Fill(out, kVk[bit], kKeyDown, user);
+                     ctx.r3.u64 = X_ERROR_SUCCESS;
+                     return;
+@@ -148,6 +171,7 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+         keys.last = now_keys;   // only buttons with no virtual key changed
+     }
++    if (startHeldAny) trace("EMPTY_START_HELD", requested, 0, 0);
+     ctx.r3.u64 = X_ERROR_EMPTY;
+ #else
