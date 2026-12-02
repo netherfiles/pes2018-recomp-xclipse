@@ -4,6 +4,8 @@ from pathlib import Path
 import glob
 import sys
 
+CALL = "sub_8285D890(ctx, base);"
+
 def load_function(address):
     marker = f"PPC_FUNC_IMPL(__imp__sub_{address}) {{"
     for name in sorted(glob.glob("ppc/ppc_recomp.*.cpp")):
@@ -18,27 +20,27 @@ def load_function(address):
         return path, text, start, end, text[start:end]
     sys.exit(f"career replay patch: function sub_{address} not found")
 
-def patch_call(address, call_index, expected_calls, tag, injection):
+def patch_function(address, injections, return_label):
     path, text, start, end, block = load_function(address)
-    if tag in block:
-        return path, text, True
-    call = "sub_8285D890(ctx, base);"
-    count = block.count(call)
-    if count != expected_calls:
-        sys.exit(f"career replay patch: sub_{address} expected {expected_calls} callback dispatches, found {count}")
-    if address == "828801B0" and "loc_828802A4:" not in block:
-        sys.exit("career replay patch: type-8 handled-return label missing")
-    if address == "8287F7C0" and "loc_8287F994:" not in block:
-        sys.exit("career replay patch: type-9 handled-return label missing")
-    pieces = block.split(call)
-    block = pieces[0]
-    for i in range(expected_calls):
-        block += (injection[i] if i == call_index else "")
-        block += call
-        block += pieces[i + 1] if i + 1 < len(pieces) else ""
-    text = text[:start] + block + text[end:]
+    markers = [line.strip() for injection in injections for line in injection.splitlines()
+               if "CAREER_REPLAY_START_TYPE" in line]
+    if all(marker in block for marker in markers):
+        print(f"career replay patch: already present in sub_{address}")
+        return
+    if any(marker in block for marker in markers):
+        sys.exit(f"career replay patch: partial patch detected in sub_{address}; refusing to duplicate")
+    count = block.count(CALL)
+    if count != len(injections):
+        sys.exit(f"career replay patch: sub_{address} expected {len(injections)} callback dispatches, found {count}")
+    if return_label not in block:
+        sys.exit(f"career replay patch: handled-return label {return_label} missing in sub_{address}")
+    pieces = block.split(CALL)
+    rebuilt = pieces[0]
+    for i, injection in enumerate(injections):
+        rebuilt += injection + "\n\t" + CALL + pieces[i + 1]
+    text = text[:start] + rebuilt + text[end:]
     path.write_text(text, encoding="utf-8")
-    return path, text, False
+    print(f"career replay patch: patched sub_{address} in {path}")
 
 type8 = """\n\t// CAREER_REPLAY_START_TYPE8_STATE5_PATCH: prioritize START over the state-5 replay callback.
 \tif (PPC_LOAD_U32(ctx.r30.u32 + 28) == 5) {
@@ -85,10 +87,5 @@ type9_second = """\n\t// CAREER_REPLAY_START_TYPE9_STATE5_PATCH_B: prioritize ST
 \t}
 """
 
-# Type 8 has one callback dispatcher; type 9 has two distinct callback tables.
-for address, expected, injections in (
-    ("828801B0", 1, [type8]),
-    ("8287F7C0", 2, [type9_first, type9_second]),
-):
-    path, _, already = patch_call(address, 0, expected, "CAREER_REPLAY_START_TYPE", injections)
-    print(f"career replay patch: {'already present' if already else 'patched'} sub_{address} in {path}")
+patch_function("828801B0", [type8], "loc_828802A4:")
+patch_function("8287F7C0", [type9_first, type9_second], "loc_8287F994:")
