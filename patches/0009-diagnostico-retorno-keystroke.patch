@@ -35,7 +35,7 @@ index b820355..0000000 100644
 +        const bool startHeld = (pad.buttons & 0x0010) != 0;
 +        startHeldAny = startHeldAny || startHeld;
          const uint64_t now_keys = uint64_t(pad.buttons)
-@@ -113,8 +130,10 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+@@ -113,6 +130,8 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
              else if (!keys.waiting && now - keys.since >= kRepeatRate)
              {
                  keys.since = now;
@@ -44,7 +44,7 @@ index b820355..0000000 100644
                  Fill(out, kVk[keys.repeating], kKeyDown | kKeyRepeat, user);
                  ctx.r3.u64 = X_ERROR_SUCCESS;
                  return;
-@@ -131,6 +150,8 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+@@ -131,5 +150,7 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
                      keys.last &= ~mask;
                      if (keys.repeating == bit) keys.repeating = -1;
 +                    if (kVk[bit] == 0x5814 || startHeld)
@@ -52,7 +52,7 @@ index b820355..0000000 100644
                      Fill(out, kVk[bit], kKeyUp, user);
                      ctx.r3.u64 = X_ERROR_SUCCESS;
                      return;
-@@ -140,6 +161,8 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+@@ -140,7 +161,9 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
                  if (pass == 1 && pressed)
                  {
                      keys.last |= mask;
@@ -62,7 +62,7 @@ index b820355..0000000 100644
                      Fill(out, kVk[bit], kKeyDown, user);
                      ctx.r3.u64 = X_ERROR_SUCCESS;
                      return;
-@@ -148,6 +171,7 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
+@@ -148,5 +171,6 @@ PPC_FUNC(__imp__XamInputGetKeystrokeEx)
          keys.last = now_keys;   // only buttons with no virtual key changed
      }
 +    if (startHeldAny) trace("EMPTY_START_HELD", requested, 0, 0);
