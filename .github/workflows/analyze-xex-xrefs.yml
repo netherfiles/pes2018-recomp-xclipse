@@ -446,6 +446,24 @@ jobs:
           $TOOL "$XEX" "$OUT" --refs 0xEC000014 0xEC000018 > "$OUT/followup63_command_ec_refs.txt"
           $TOOL "$XEX" "$OUT" --refs 0x6C00001A 0x6C00001E > "$OUT/followup63_command_6c_refs.txt"
 
+      - name: Trace direct PAD_ID_START gate and owner
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+
+          # 0x82876050 checks event 113 (PAD_ID_START) and is called by 0x8287AC80.
+          for fn in 0x8287AC80 0x8287AD28 0x8287AD0C 0x8287A9B8 0x8287EF90 0x828805F8 0x82880E48 0x82882628 0x82876050; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup64_startgate_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup64_startgate_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/followup64_startgate_${tag}_ptrrefs.txt"
+          done
+          $TOOL "$XEX" "$OUT" --imm 113 > "$OUT/followup64_startgate_imm113.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x8207C700 0x8207C704 > "$OUT/followup64_startgate_vtable_refs.txt"
+          $TOOL "$XEX" "$OUT" --ptrrefs 0x82876050 > "$OUT/followup64_startgate_method_ptrrefs.txt"
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
