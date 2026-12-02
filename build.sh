@@ -96,6 +96,10 @@ done
 python3 tools/fix_heaplinks.py ppc
 # Restore the missing guarded START path for career replay objects of type 8.
 python3 tools/patch_career_replay_start.py
+if [ "${CAREER_REPLAY_FORCE_START:-0}" = "1" ]; then
+    # Experimental only: ignore the +0x105 gate in the two START callbacks.
+    python3 tools/patch_career_replay_start_flag_test.py
+fi
 echo "$PROFILE" > ppc/PROFILE
 
 echo "==> 7. declarations + kernel import stubs"
