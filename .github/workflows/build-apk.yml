@@ -1,4 +1,4 @@
-# Compila o APK do PES 2018 (recomp) no GitHub Actions.
+# Compila o APK do PES 2018 Xclipse Edition (recomp), incluindo os novos assets do launcher.
 # Build automático para atualizações do controle de tela (inclui patches validados e sem linhas excedentes).
 # Salve como: .github/workflows/build-apk.yml
 #
