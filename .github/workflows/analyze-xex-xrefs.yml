@@ -231,6 +231,17 @@ jobs:
             ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --callers "$fn" > "analysis/out/trace_${name}_callers.txt"
           done
 
+      - name: Scan XEX pointer references for input virtual methods
+        run: |
+          set -euo pipefail
+          for fn in 0x82955908 0x82955C38 0x82956000 0x82959148 0x8295A260 0x8295A2D8; do
+            name=${fn#0x}
+            ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --ptrrefs "$fn" > "analysis/out/pointer_refs_${name}.txt"
+          done
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 5772 > analysis/out/imm_global_offset_5772.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --imm 5364 > analysis/out/imm_global_offset_5364.txt
+          ./build-xrefs/xex_string_xrefs analysis/default.xex analysis/out --table 0x83D53DC0 16 44 > analysis/out/match_event_table_16x44.txt
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
@@ -238,6 +249,9 @@ jobs:
           path: |
             analysis/out/xrefs_possession.txt
             analysis/out/trace_*.asm
+            analysis/out/pointer_refs_*.txt
+            analysis/out/imm_global_offset_*.txt
+            analysis/out/match_event_table_16x44.txt
             analysis/out/trace_*_callers.txt
             analysis/out/xrefs_possession.json
             analysis/out/imm_event_107.txt
