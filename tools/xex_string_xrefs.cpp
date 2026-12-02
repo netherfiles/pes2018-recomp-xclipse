@@ -64,9 +64,9 @@ std::string jesc(const std::string& s)
     {
         switch (c)
         {
-        case '"': o += "\\\""; break;
-        case '\\': o += "\\\\"; break;
-        case '\n': o += "\\n"; break;
+        case '"': o += "\""; break;
+        case '\\': o += "\\"; break;
+        case '\n': o += "\n"; break;
         case '\t': o += "\\t"; break;
         default:
             if (c < 0x20 || c > 0x7E)
@@ -789,7 +789,7 @@ int main(int argc, char** argv)
     {
         if (!mStride || !mCount || mCount > 10000)
         {
-            fprintf(stderr, "invalid table stride/count\\n");
+            fprintf(stderr, "invalid table stride/count\n");
             return 2;
         }
         for (uint32_t i = 0; i < mCount; ++i)
@@ -798,17 +798,17 @@ int main(int argc, char** argv)
             uint32_t first = 0, second = 0;
             if (!c.mem.r32(entry, first))
             {
-                printf("%s  <unmapped>\\n", hex8(entry).c_str());
+                printf("%s  <unmapped>\n", hex8(entry).c_str());
                 continue;
             }
             std::string name;
             const bool hasName = c.mem.cstr(first, name, 2);
             printf("[%03u] %s  first=%s", i, hex8(entry).c_str(), hex8(first).c_str());
             if (hasName)
-                printf("  name=\\\"%s\\\"", name.c_str());
+                printf("  name=\"%s\"", name.c_str());
             if (mStride >= 8 && c.mem.r32(entry + 4, second))
                 printf("  second=%s (%u)", hex8(second).c_str(), second);
-            printf("\\n");
+            printf("\n");
         }
         return 0;
     }
