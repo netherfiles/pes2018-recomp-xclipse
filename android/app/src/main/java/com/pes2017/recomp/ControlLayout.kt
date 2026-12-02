@@ -479,7 +479,7 @@ class ControlLayout private constructor(
         /** The name printed on a control: its Xbox name, or the PlayStation one. */
         fun labelFor(element: ControlElement, playStation: Boolean): String {
             // The face controls carry the game's action names, whatever the pad style.
-            ButtonActions.face(element.id)?.let { return it.attack.name }
+            ButtonActions.face(element.id)?.let { return it.main.name }
             if (!playStation) return element.label
             return when (element.id) {
                 "lb" -> "L1"
