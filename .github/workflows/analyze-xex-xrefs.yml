@@ -370,6 +370,38 @@ jobs:
             $TOOL "$XEX" "$OUT" --ptrrefs "$addr" > "$OUT/method_slot_ptrrefs_$tag.txt"
           done
 
+      - name: Trace START-aware replay action consumers
+        run: |
+          set -euo pipefail
+          TOOL=./build-xrefs/xex_string_xrefs
+          XEX=analysis/default.xex
+          OUT=analysis/out
+
+          # Follow the two direct callers of the shared START predicate.
+          for fn in 0x828801B0 0x82880978 0x8287A9B8 0x82875960 0x82876050 0x82876230 0x82876598 0x82864BA8 0x8285DCF8; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup60_action_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup60_action_${tag}_callers.txt"
+            $TOOL "$XEX" "$OUT" --ptrrefs "$fn" > "$OUT/followup60_action_${tag}_ptrrefs.txt"
+          done
+
+          # Expand the common predicate and the exact START/DECIDE branches.
+          for fn in 0x82873418 0x8287A058 0x8287EF90 0x828950B0 0x828952B8; do
+            tag=${fn#0x}
+            $TOOL "$XEX" "$OUT" --dump "$fn" > "$OUT/followup60_predicate_${tag}.asm"
+            $TOOL "$XEX" "$OUT" --callers "$fn" > "$OUT/followup60_predicate_${tag}_callers.txt"
+          done
+
+          # Locate direct references to START and DEMO_SKIP, then inspect the
+          # state/action owners that contain both command checks and replay flow.
+          for value in 113 267 605; do
+            $TOOL "$XEX" "$OUT" --imm "$value" > "$OUT/followup60_imm_${value}.txt"
+          done
+          $TOOL "$XEX" "$OUT" --refs 0x82058E18 0x82058E1C > "$OUT/followup60_start_name_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x82058634 0x82058638 > "$OUT/followup60_demo_skip_name_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x823123C0 0x823123D8 > "$OUT/followup60_goal_demo_metadata_refs.txt"
+          $TOOL "$XEX" "$OUT" --refs 0x820339C0 0x82033A20 > "$OUT/followup60_goal_action_vtable_refs.txt"
+
       - name: Upload analysis reports
         uses: actions/upload-artifact@v4
         with:
