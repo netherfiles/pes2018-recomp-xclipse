@@ -855,12 +855,14 @@ int main(int argc, char** argv)
         size_t hits = 0;
         for (const auto& s : c.image.sections)
         {
+            if ((s.name != ".rdata" && s.name != ".data") || !s.data)
+                continue;
             for (uint32_t off = 0; off + 4 <= s.size; off += 4)
             {
                 if (be32(s.data + off) == target)
                 {
                     printf("%s  section=%s  -> %s\\n",
-                           hex8(s.base + off).c_str(), s.name.c_str(), hex8(target).c_str());
+                           hex8(static_cast<uint32_t>(s.base + off)).c_str(), s.name.c_str(), hex8(target).c_str());
                     ++hits;
                 }
             }
