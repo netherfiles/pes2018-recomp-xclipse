@@ -15,6 +15,7 @@ on:
     branches:
       - pes2018
       - test-start-runtime-trace
+      - test-start-runtime-trace-v2
     paths:
       - "android/app/src/main/java/com/pes2017/recomp/TouchOverlayView.kt"
       - ".github/workflows/build-apk.yml"
@@ -138,7 +139,7 @@ jobs:
           CCACHE_DIR: /home/runner/.ccache-pes
           CCACHE_MAXSIZE: 5G
           DIAGNOSTICS: ${{ inputs.diagnostics && 'ON' || 'OFF' }}
-          START_RUNTIME_TRACE: ${{ github.ref_name == 'test-start-runtime-trace' && '1' || '0' }}
+          START_RUNTIME_TRACE: ${{ github.ref_name == 'test-start-runtime-trace-v2' && '1' || '0' }}
         run: bash build.sh 2>&1 | tee "$RUNNER_TEMP/build-log.txt"
 
       - name: Salvar cache do compilador
