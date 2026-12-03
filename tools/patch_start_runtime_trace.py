@@ -28,11 +28,11 @@ def injection(address):
         )
     elif kind == "dispatcher":
         body = (
-            f"\\n\\t// {MARK}{address}: bounded register trace; state pointer is not assumed.\\n"
-            f"\\tstatic std::atomic<uint32_t> {prefix}_seq{{0}};\\n"
-            f"\\tconst uint32_t {prefix}_n = {prefix}_seq.fetch_add(1, std::memory_order_relaxed);\\n"
-            f"\\tif ({prefix}_n < 8192) LOGI(\\"[STARTTRACE] dispatcher=sub_{address} n=%u r3=%08X r4=%08X r5=%08X r6=%08X r7=%08X r8=%08X r9=%08X r10=%08X r29=%08X r30=%08X\\", "
-            f"{prefix}_n, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32, ctx.r8.u32, ctx.r9.u32, ctx.r10.u32, ctx.r29.u32, ctx.r30.u32);\\n"
+            f"\n\t// {MARK}{address}: bounded register trace; state pointer is not assumed.\n"
+            f"\tstatic std::atomic<uint32_t> {prefix}_seq{{0}};\n"
+            f"\tconst uint32_t {prefix}_n = {prefix}_seq.fetch_add(1, std::memory_order_relaxed);\n"
+            f"\tif ({prefix}_n < 8192) LOGI(\"[STARTTRACE] dispatcher=sub_{address} n=%u r3=%08X r4=%08X r5=%08X r6=%08X r7=%08X r8=%08X r9=%08X r10=%08X r29=%08X r30=%08X\", "
+            f"{prefix}_n, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32, ctx.r8.u32, ctx.r9.u32, ctx.r10.u32, ctx.r29.u32, ctx.r30.u32);\n"
         )
     else:
         body = (
