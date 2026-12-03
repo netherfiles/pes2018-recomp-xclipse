@@ -43,11 +43,11 @@ def patch_function(address, injections, return_label):
     print(f"career replay patch: prioritized state-5 START order in sub_{address}")
 
 def swap_callbacks(state_ptr, label, start_addr, other_addr):
-    return f"""\n\t// CAREER_REPLAY_START_ORDER_{label}: state 5 dispatches r7 before r6; put START in r7.
-\tif (PPC_LOAD_U32({state_ptr}.u32 + 28) == 5) {{
-\t\tctx.r6.u32 = 0x{other_addr};
-\t\tctx.r7.u32 = 0x{start_addr};
-\t}}
+    # EXPERIMENT: force START callback priority in every dispatcher state,
+    # not only state 5. Isolated test branch; may affect non-replay menus/gameplay.
+    return f"""\n\t// CAREER_REPLAY_START_FORCE_ALL_STATES_{label}: put START in priority slot r7.
+\tctx.r6.u32 = 0x{other_addr};
+\tctx.r7.u32 = 0x{start_addr};
 """
 
 # Type 8 handler: both callback tables use r6=START (8287A8F0), r7=replay handler (8287A5F8).
