@@ -7,8 +7,8 @@ import sys
 TARGETS = {
     "8287A8F0": ("callback", None),
     "82876050": ("callback", None),
-    "828801B0": ("dispatcher", "r30"),
-    "8287F7C0": ("dispatcher", "r29"),
+    "828801B0": ("dispatcher", None),
+    "8287F7C0": ("dispatcher", None),
     "8285D890": ("evaluator", None),
 }
 INCLUDE = '#include "../runtime/log.h"'
@@ -22,25 +22,24 @@ def injection(address):
             f"\n\t// {MARK}{address}: bounded diagnostic only; no guest state is changed.\n"
             f"\tstatic std::atomic<uint32_t> {prefix}_seq{{0}};\n"
             f"\tconst uint32_t {prefix}_n = {prefix}_seq.fetch_add(1, std::memory_order_relaxed);\n"
-            f"\tif ({prefix}_n < 128) LOGI(\"[STARTTRACE] callback=sub_{address} n=%u ctx=%08X gate105=%u r4=%08X r5=%08X r6=%08X r7=%08X\", "
+            f"\tif ({prefix}_n < 8192) LOGI(\"[STARTTRACE] callback=sub_{address} n=%u ctx=%08X gate105=%u r4=%08X r5=%08X r6=%08X r7=%08X\", "
             f"{prefix}_n, ctx.r3.u32, ctx.r3.u32 ? unsigned(PPC_LOAD_U8(ctx.r3.u32 + 261)) : 255u, "
             f"ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32);\n"
         )
     elif kind == "dispatcher":
         body = (
-            f"\n\t// {MARK}{address}: bounded state/callback dispatch trace; read-only.\n"
-            f"\tstatic std::atomic<uint32_t> {prefix}_seq{{0}};\n"
-            f"\tconst uint32_t {prefix}_n = {prefix}_seq.fetch_add(1, std::memory_order_relaxed);\n"
-            f"\tif ({prefix}_n < 128) LOGI(\"[STARTTRACE] dispatcher=sub_{address} n=%u state=%u state_ptr=%08X r3=%08X r4=%08X r5=%08X r6=%08X r7=%08X\", "
-            f"{prefix}_n, ctx.{state_reg}.u32 ? unsigned(PPC_LOAD_U32(ctx.{state_reg}.u32 + 28)) : 0xFFFFFFFFu, "
-            f"ctx.{state_reg}.u32, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32);\n"
+            f"\\n\\t// {MARK}{address}: bounded register trace; state pointer is not assumed.\\n"
+            f"\\tstatic std::atomic<uint32_t> {prefix}_seq{{0}};\\n"
+            f"\\tconst uint32_t {prefix}_n = {prefix}_seq.fetch_add(1, std::memory_order_relaxed);\\n"
+            f"\\tif ({prefix}_n < 8192) LOGI(\\"[STARTTRACE] dispatcher=sub_{address} n=%u r3=%08X r4=%08X r5=%08X r6=%08X r7=%08X r8=%08X r9=%08X r10=%08X r29=%08X r30=%08X\\", "
+            f"{prefix}_n, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32, ctx.r8.u32, ctx.r9.u32, ctx.r10.u32, ctx.r29.u32, ctx.r30.u32);\\n"
         )
     else:
         body = (
             f"\n\t// {MARK}{address}: bounded command-evaluator register trace; read-only.\n"
             f"\tstatic std::atomic<uint32_t> {prefix}_seq{{0}};\n"
             f"\tconst uint32_t {prefix}_n = {prefix}_seq.fetch_add(1, std::memory_order_relaxed);\n"
-            f"\tif ({prefix}_n < 128) LOGI(\"[STARTTRACE] evaluator=sub_{address} n=%u r3=%08X r4=%08X r5=%08X r6=%08X r7=%08X r8=%08X r9=%08X r10=%08X\", "
+            f"\tif ({prefix}_n < 8192) LOGI(\"[STARTTRACE] evaluator=sub_{address} n=%u r3=%08X r4=%08X r5=%08X r6=%08X r7=%08X r8=%08X r9=%08X r10=%08X\", "
             f"{prefix}_n, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32, ctx.r8.u32, ctx.r9.u32, ctx.r10.u32);\n"
         )
     return body
@@ -98,7 +97,7 @@ def main():
             print(f"START runtime trace: instrumented sub_{address} in {path}")
         else:
             print(f"START runtime trace: sub_{address} already instrumented")
-    print("START runtime trace: bounded to 128 entries per target; guest memory is read-only")
+    print("START runtime trace: bounded to 8192 entries per target; guest memory is read-only")
 
 if __name__ == "__main__":
     main()
