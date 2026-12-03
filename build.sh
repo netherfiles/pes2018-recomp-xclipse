@@ -96,6 +96,11 @@ done
 python3 tools/fix_heaplinks.py ppc
 # Restore the missing guarded START path for career replay objects of type 8.
 python3 tools/patch_career_replay_start.py
+if [ "${START_RUNTIME_TRACE:-0}" = "1" ]; then
+    # Test the patcher on synthetic generated code, then add bounded read-only runtime traces.
+    python3 tools/patch_start_runtime_trace.py --self-test
+    python3 tools/patch_start_runtime_trace.py
+fi
 echo "$PROFILE" > ppc/PROFILE
 
 echo "==> 7. declarations + kernel import stubs"
