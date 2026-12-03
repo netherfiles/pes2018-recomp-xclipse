@@ -123,3 +123,5 @@ cmake -S . -B build-android -G Ninja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/an
 ninja -C build-android -j"$JOBS" pes17
 ls -la build-android/libpes17.so
 tools/verify_android_libs.sh build-android/libpes17.so
+
+# START_RUNTIME_TRACE_V2: expanded bounded replay trace experiment.
