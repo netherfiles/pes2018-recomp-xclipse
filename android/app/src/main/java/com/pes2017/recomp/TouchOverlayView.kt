@@ -2136,3 +2136,5 @@ class TouchOverlayView @JvmOverloads constructor(
 
     fun refresh() = invalidate()
 }
+
+// Build trigger for isolated START dispatch experiment; no gameplay/UI behavior change.
