@@ -50,6 +50,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Testar instrumentação START antes da build
+        run: python3 tools/patch_start_runtime_trace.py --self-test
+
       # Aplica os arquivos .patch da pasta patches/ (em ordem). Se algum não
       # aplicar, o build para aqui, em segundos, com o erro no log.
       - name: Aplicar patches
